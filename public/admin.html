@@ -36,12 +36,11 @@
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8">
 
-    <!-- Login Box (Hybrid: Google Sign-In + Station Email/Password) -->
+    <!-- Login Box -->
     <div id="loginSection" class="max-w-md mx-auto card rounded-3xl p-8">
       <h2 class="text-lg font-bold text-slate-800 text-center">Staff Authentication</h2>
       <p class="text-xs text-slate-500 text-center mt-1 mb-6">Sign in with authorized IPS Google Account or Station Account</p>
       
-      <!-- Google Sign-In Button -->
       <button type="button" id="btnGoogleLogin" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm flex items-center justify-center gap-3 transition">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
         Sign in with Google
@@ -75,17 +74,33 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-800">📦 Verify & Manage Reported Items</h2>
-            <p id="adminUserLabel" class="text-xs text-slate-500"></p>
+            <div class="flex items-center gap-2 mt-1">
+              <p id="adminUserLabel" class="text-xs text-slate-500"></p>
+              <span id="adminRoleBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-100 text-blue-900"></span>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-            <select id="adminStatusFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
-              <option value="all">All Statuses</option>
-              <option value="Pending Verification">🔔 Pending Verification (รอรับของ)</option>
-              <option value="Awaiting Owner">⏳ Awaiting Owner (รับของแล้ว/รอเจ้าของ)</option>
-              <option value="Returned">✅ Returned (คืนเจ้าของแล้ว)</option>
-            </select>
-            <input type="text" id="adminSearch" placeholder="Search ID, item, finder, staff..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-56">
+
+          <!-- Active vs History Tabs -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button type="button" id="tabActive" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-sm transition">
+              📋 Active Items (<span id="countActive">0</span>)
+            </button>
+            <button type="button" id="tabHistory" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition">
+              🗂️ History: Returned / Donated (<span id="countHistory">0</span>)
+            </button>
           </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap justify-end gap-2 mb-4 pb-3 border-b border-slate-100">
+          <select id="adminStatusFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+            <option value="all">All Statuses in Tab</option>
+            <option value="Pending Verification">🔔 Pending Verification (รอรับของ)</option>
+            <option value="Awaiting Owner">⏳ Awaiting Owner (รับของแล้ว/รอเจ้าของ)</option>
+            <option value="Returned">✅ Returned (คืนเจ้าของแล้ว)</option>
+            <option value="Donated">🎁 Donated (บริจาคแล้ว)</option>
+          </select>
+          <input type="text" id="adminSearch" placeholder="Search ID, item, finder, staff..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-64">
         </div>
 
         <table class="w-full text-left border-collapse">
@@ -95,7 +110,7 @@
               <th class="py-3 px-3">Item & Category</th>
               <th class="py-3 px-3">Drop-off & Staff Log</th>
               <th class="py-3 px-3">Finder / Student ID</th>
-              <th class="py-3 px-3">Status & Return Log</th>
+              <th class="py-3 px-3">Status & Audit Log</th>
               <th class="py-3 px-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -110,7 +125,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-4 border-b border-slate-100">
           <div>
             <h2 class="text-base font-bold text-slate-800">🏆 Verified Top Finders Report (สรุปอันดับผู้เก็บของได้ — เฉพาะรายการที่ยืนยันรับของแล้ว)</h2>
-            <p class="text-xs text-slate-500">Only verified items (Awaiting Owner / Returned) are counted toward House points and rankings.</p>
+            <p class="text-xs text-slate-500">Only verified items (Awaiting Owner / Returned / Donated) are counted toward House points.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="reportPeriod" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
@@ -129,7 +144,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-50 bg-slate-50">
                 <th class="py-2.5 px-3 w-16">Rank</th>
                 <th class="py-2.5 px-3">Finder Name</th>
                 <th class="py-2.5 px-3">Student ID</th>
@@ -145,29 +160,61 @@
         </div>
       </div>
 
-      <!-- SECTION 3: AUTHORIZED STAFF WHITELIST -->
-      <div class="card rounded-2xl p-6">
-        <div class="mb-4 pb-3 border-b border-slate-100">
-          <h2 class="text-base font-bold text-slate-800">🔐 Authorized Google Staff List (รายชื่ออีเมลเจ้าหน้าที่ที่อนุญาตให้ล็อกอินด้วย Google)</h2>
-          <p class="text-xs text-slate-500">Add staff Gmail / Google Workspace emails here so students cannot access the staff portal.</p>
+      <!-- SECTION 3: AUTHORIZED STAFF WHITELIST (SUPER_ADMIN ONLY) -->
+      <div id="staffManagementSection" class="hidden card rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">🔐 Authorized Google Staff List (จัดการสิทธิ์เจ้าหน้าที่ — Super Admin Only)</h2>
+            <p class="text-xs text-slate-500">Manage staff roles (`super_admin`, `admin`, `teacher`) or bulk import directly from Google Sheets CSV.</p>
+          </div>
+          <div>
+            <input type="file" id="csvFileInput" accept=".csv" class="hidden">
+            <button type="button" id="btnImportCsv" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              📥 Import Staff CSV
+            </button>
+          </div>
         </div>
 
         <form id="whitelistForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
-          <div class="sm:col-span-5">
-            <input type="email" id="staffEmailInput" required placeholder="Staff Email (e.g., nida@ips.ac.th)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+          <div class="sm:col-span-4">
+            <input type="email" id="staffEmailInput" required placeholder="Staff Email (e.g., teacher@ips.ac.th)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
           </div>
-          <div class="sm:col-span-5">
-            <input type="text" id="staffRoleInput" required placeholder="Name / Role (e.g., P'Nida - Office)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+          <div class="sm:col-span-3">
+            <input type="text" id="staffNameInput" required placeholder="Full Name (e.g., Kru Somchai)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
           </div>
           <div class="sm:col-span-2">
+            <input type="text" id="staffDeptInput" placeholder="Dept (e.g., ICT, Thai)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+          </div>
+          <div class="sm:col-span-2">
+            <select id="staffRoleSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+              <option value="teacher">teacher</option>
+              <option value="admin">admin</option>
+              <option value="super_admin">super_admin</option>
+            </select>
+          </div>
+          <div class="sm:col-span-1">
             <button type="submit" class="w-full py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold transition">
-              + Allow Staff
+              + Add
             </button>
           </div>
         </form>
 
-        <div id="whitelistContainer" class="flex flex-wrap gap-2">
-          <span class="text-xs text-slate-400">Loading authorized staff...</span>
+        <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+              <tr>
+                <th class="py-2 px-3">Email</th>
+                <th class="py-2 px-3">Full Name</th>
+                <th class="py-2 px-3">Department</th>
+                <th class="py-2 px-3">System Role</th>
+                <th class="py-2 px-3">Active</th>
+                <th class="py-2 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="whitelistTableBody" class="divide-y divide-slate-100 text-xs">
+              <tr><td colspan="6" class="py-4 text-center text-slate-400">Loading authorized staff...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -212,13 +259,15 @@
   <script type="module">
     import { db, auth } from "./js/firebase-init.js";
     import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { collection, query, orderBy, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { collection, query, orderBy, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     let allRecords = [];
     let allCategories = [];
     let currentLeaderboard = [];
     let currentUserEmail = "";
     let currentUserDisplayName = "";
+    let currentUserRole = "teacher"; // 'super_admin' | 'admin' | 'teacher'
+    let currentViewTab = "active"; // 'active' | 'history'
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -231,13 +280,26 @@
             Swal.fire({
               icon: 'error',
               title: 'Access Denied',
-              text: `The Google account (${user.email}) is not authorized as staff. Please ask the administrator to add your email to the whitelist.`
+              text: `The Google account (${user.email}) is not authorized as staff. Please ask the Super Admin to add your email to the whitelist.`
             });
             return;
           }
-          currentUserDisplayName = whitelistDoc.data().roleName || user.displayName || "";
+          const staffData = whitelistDoc.data();
+          if (staffData.is_active === false || String(staffData.is_active).toUpperCase() === 'FALSE') {
+            await signOut(auth);
+            Swal.fire({
+              icon: 'error',
+              title: 'Account Inactive',
+              text: `Your staff account (${user.email}) is currently disabled. Please contact the Super Admin.`
+            });
+            return;
+          }
+          currentUserDisplayName = staffData.full_name || staffData.roleName || user.displayName || "";
+          currentUserRole = staffData.system_role || "teacher";
         } else {
-          currentUserDisplayName = user.displayName || "";
+          // Station / Legacy Email Login defaults to admin
+          currentUserDisplayName = user.displayName || "Station Admin";
+          currentUserRole = "admin";
         }
 
         currentUserEmail = user.email;
@@ -246,19 +308,34 @@
         document.getElementById('btnLogout').classList.remove('hidden');
         document.getElementById('adminUserLabel').innerText = `Logged in as: ${currentUserEmail} ${currentUserDisplayName ? '(' + currentUserDisplayName + ')' : ''}`;
         
+        const roleBadge = document.getElementById('adminRoleBadge');
+        roleBadge.innerText = currentUserRole;
+        if (currentUserRole === 'super_admin') {
+          roleBadge.className = "px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-purple-100 text-purple-900";
+          document.getElementById('staffManagementSection').classList.remove('hidden');
+          listenToWhitelist();
+        } else if (currentUserRole === 'admin') {
+          roleBadge.className = "px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-100 text-blue-900";
+          document.getElementById('staffManagementSection').classList.add('hidden');
+        } else {
+          roleBadge.className = "px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-900";
+          document.getElementById('staffManagementSection').classList.add('hidden');
+        }
+        
         listenToDatabase();
         listenToCategories();
-        listenToWhitelist();
       } else {
         currentUserEmail = "";
         currentUserDisplayName = "";
+        currentUserRole = "teacher";
         document.getElementById('loginSection').classList.remove('hidden');
         document.getElementById('adminPanel').classList.add('hidden');
         document.getElementById('btnLogout').classList.add('hidden');
+        document.getElementById('staffManagementSection').classList.add('hidden');
       }
     });
 
-    // Google Sign-In (Popup mode for reliable cross-domain execution on GitHub Pages)
+    // Google Sign-In
     document.getElementById('btnGoogleLogin').addEventListener('click', async () => {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
@@ -289,22 +366,54 @@
 
     document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
 
-    // --- STAFF WHITELIST MANAGEMENT ---
+    // --- TAB SWITCHING (ACTIVE VS HISTORY) ---
+    document.getElementById('tabActive').addEventListener('click', () => {
+      currentViewTab = 'active';
+      document.getElementById('tabActive').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-sm transition";
+      document.getElementById('tabHistory').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition";
+      document.getElementById('adminStatusFilter').value = 'all';
+      renderTable();
+    });
+
+    document.getElementById('tabHistory').addEventListener('click', () => {
+      currentViewTab = 'history';
+      document.getElementById('tabHistory').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-sm transition";
+      document.getElementById('tabActive').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition";
+      document.getElementById('adminStatusFilter').value = 'all';
+      renderTable();
+    });
+
+    // --- STAFF WHITELIST & CSV IMPORT (SUPER_ADMIN) ---
     function listenToWhitelist() {
       onSnapshot(collection(db, "staff_whitelist"), (snapshot) => {
-        const container = document.getElementById('whitelistContainer');
+        const tbody = document.getElementById('whitelistTableBody');
         if (snapshot.empty) {
-          container.innerHTML = `<span class="text-xs text-slate-400">No Google emails whitelisted yet. Add staff emails above.</span>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">No Google emails whitelisted yet.</td></tr>`;
           return;
         }
-        container.innerHTML = snapshot.docs.map(d => {
-          const data = d.data();
+        const docs = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.email.localeCompare(b.email));
+        tbody.innerHTML = docs.map(data => {
+          const role = data.system_role || 'teacher';
+          const isActive = data.is_active !== false && String(data.is_active).toUpperCase() !== 'FALSE';
+          let roleColor = "bg-emerald-100 text-emerald-800";
+          if (role === 'super_admin') roleColor = "bg-purple-100 text-purple-800";
+          else if (role === 'admin') roleColor = "bg-blue-100 text-blue-800";
+
           return `
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-xs">
-              <span class="font-bold text-blue-950">${data.email}</span>
-              <span class="text-slate-500">(${data.roleName})</span>
-              <button onclick="window.removeWhitelist('${d.id}')" class="text-red-500 hover:text-red-700 font-bold ml-1">×</button>
-            </div>
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-semibold text-slate-800">${data.email}</td>
+              <td class="py-2 px-3 text-slate-600">${data.full_name || data.roleName || '-'}</td>
+              <td class="py-2 px-3 text-slate-500">${data.department || '-'}</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${roleColor}">${role}</span></td>
+              <td class="py-2 px-3">
+                <button onclick="window.toggleStaffActive('${data.id}', ${isActive})" class="px-2 py-0.5 rounded text-[10px] font-bold ${isActive ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600'}">
+                  ${isActive ? 'TRUE' : 'FALSE'}
+                </button>
+              </td>
+              <td class="py-2 px-3 text-right">
+                <button onclick="window.removeWhitelist('${data.id}')" class="text-red-600 hover:underline font-semibold">Remove</button>
+              </td>
+            </tr>
           `;
         }).join('');
       });
@@ -312,22 +421,103 @@
 
     document.getElementById('whitelistForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (currentUserRole !== 'super_admin') return;
       const email = document.getElementById('staffEmailInput').value.trim().toLowerCase();
-      const roleName = document.getElementById('staffRoleInput').value.trim();
+      const fullName = document.getElementById('staffNameInput').value.trim();
+      const dept = document.getElementById('staffDeptInput').value.trim();
+      const role = document.getElementById('staffRoleSelect').value;
+
       await setDoc(doc(db, "staff_whitelist", email), {
         email: email,
-        roleName: roleName,
+        full_name: fullName,
+        department: dept,
+        system_role: role,
+        is_active: true,
         addedBy: currentUserEmail,
-        createdAt: serverTimestamp()
+        updatedAt: serverTimestamp()
       });
       document.getElementById('whitelistForm').reset();
       Swal.fire({ icon: 'success', title: 'Staff Authorized', timer: 1200, showConfirmButton: false });
     });
 
+    window.toggleStaffActive = async (emailId, currentStatus) => {
+      if (currentUserRole !== 'super_admin') return;
+      await updateDoc(doc(db, "staff_whitelist", emailId), { is_active: !currentStatus });
+    };
+
     window.removeWhitelist = async (emailId) => {
+      if (currentUserRole !== 'super_admin') return;
       const res = await Swal.fire({ title: `Remove ${emailId}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
       if (res.isConfirmed) await deleteDoc(doc(db, "staff_whitelist", emailId));
     };
+
+    // CSV Bulk Import Handler
+    document.getElementById('btnImportCsv').addEventListener('click', () => {
+      if (currentUserRole !== 'super_admin') return;
+      document.getElementById('csvFileInput').click();
+    });
+
+    document.getElementById('csvFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+      if (lines.length < 2) {
+        Swal.fire('Invalid CSV', 'The CSV file appears to be empty.', 'error');
+        return;
+      }
+
+      const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+      const emailIdx = headers.indexOf('email');
+      const nameIdx = headers.indexOf('full_name');
+      const deptIdx = headers.indexOf('department');
+      const roleIdx = headers.indexOf('system_role');
+      const activeIdx = headers.indexOf('is_active');
+
+      if (emailIdx === -1) {
+        Swal.fire('Missing Column', 'CSV must have an "email" header column.', 'error');
+        return;
+      }
+
+      let batch = writeBatch(db);
+      let count = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        const email = (cols[emailIdx] || '').toLowerCase();
+        if (!email || !email.includes('@')) continue;
+
+        const fullName = nameIdx !== -1 ? (cols[nameIdx] || '') : '';
+        const dept = deptIdx !== -1 ? (cols[deptIdx] || '') : '';
+        let role = roleIdx !== -1 ? (cols[roleIdx] || 'teacher').toLowerCase() : 'teacher';
+        if (!['super_admin', 'admin', 'teacher'].includes(role)) role = 'teacher';
+
+        const activeRaw = activeIdx !== -1 ? (cols[activeIdx] || '').toUpperCase() : 'TRUE';
+        const isActive = activeRaw === 'TRUE' || activeRaw === '1' || activeRaw === 'YES';
+
+        const ref = doc(db, "staff_whitelist", email);
+        batch.set(ref, {
+          email: email,
+          full_name: fullName,
+          department: dept,
+          system_role: role,
+          is_active: isActive,
+          importedBy: currentUserEmail,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        count++;
+        if (count % 450 === 0) {
+          await batch.commit();
+          batch = writeBatch(db);
+        }
+      }
+
+      if (count % 450 !== 0) await batch.commit();
+      e.target.value = '';
+      Swal.fire('Import Complete!', `Successfully synced ${count} staff accounts into Firestore.`, 'success');
+    });
 
     // --- TOP FINDERS LEADERBOARD ---
     function renderTopFinders() {
@@ -412,14 +602,14 @@
       const rows = [[
         "Ref ID", "Date Found", "Item", "Category", "Color", "Brand", "Found At", "Dropped At", 
         "Finder", "Finder Student ID", "Grade/Class", "House", "Status", "Received By Staff (Name & Email)",
-        "Claimant Name", "Claimant ID/Class", "Claimant Phone", "Returned Date & Time", "Returned By Staff (Name & Email)", "Claimant Photo Attached"
+        "Claimant / Recipient Name", "Claimant ID/Class", "Claimant Phone", "Returned / Donated Date & Time", "Processed By Staff (Name & Email)", "Receiver Photo Attached"
       ]];
       allRecords.forEach(r => {
         rows.push([
           r.itemId, r.foundDate, r.item, r.category, r.color, r.brand, r.location, r.dropPoint,
           r.finder, r.studentId || '-', r.gradeClass, r.house, r.status, r.verifiedBy || '-',
-          r.claimantName || '-', r.claimantInfo || '-', r.claimantPhone || '-', r.returnedDateTime || '-',
-          r.returnedBy || '-', r.claimantPhotoBase64 ? 'Yes' : 'No'
+          r.claimantName || r.donatedTo || '-', r.claimantInfo || '-', r.claimantPhone || '-', r.returnedDateTime || r.donatedDateTime || '-',
+          r.returnedBy || r.donatedBy || '-', r.claimantPhotoBase64 ? 'Yes' : 'No'
         ]);
       });
       downloadCSV(`IPS_Lost_Found_Full_Report_${new Date().toISOString().slice(0,10)}.csv`, rows);
@@ -506,6 +696,12 @@
       const q = query(collection(db, "lost_items"), orderBy("createdAt", "desc"));
       onSnapshot(q, (snapshot) => {
         allRecords = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+        
+        const activeCount = allRecords.filter(r => r.status !== 'Returned' && r.status !== 'Donated').length;
+        const historyCount = allRecords.filter(r => r.status === 'Returned' || r.status === 'Donated').length;
+        document.getElementById('countActive').innerText = activeCount;
+        document.getElementById('countHistory').innerText = historyCount;
+
         renderTopFinders();
         renderTable();
       });
@@ -530,26 +726,33 @@
     function renderTable() {
       const kw = document.getElementById('adminSearch').value.toLowerCase().trim();
       const st = document.getElementById('adminStatusFilter').value;
+      const canDonateOrDelete = (currentUserRole === 'admin' || currentUserRole === 'super_admin');
 
       const filtered = allRecords.filter(r => {
-        const matchKw = !kw || [r.itemId, r.item, r.category, r.dropPoint, r.finder, r.studentId, r.house, r.claimantName, r.claimantPhone, r.verifiedBy, r.returnedBy].join(' ').toLowerCase().includes(kw);
+        const isArchived = (r.status === 'Returned' || r.status === 'Donated');
+        if (currentViewTab === 'active' && isArchived) return false;
+        if (currentViewTab === 'history' && !isArchived) return false;
+
+        const matchKw = !kw || [r.itemId, r.item, r.category, r.dropPoint, r.finder, r.studentId, r.house, r.claimantName, r.donatedTo, r.claimantPhone, r.verifiedBy, r.returnedBy, r.donatedBy].join(' ').toLowerCase().includes(kw);
         const matchSt = st === 'all' || r.status === st;
         return matchKw && matchSt;
       });
 
       const tbody = document.getElementById('adminTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No records found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No records found in ${currentViewTab} tab.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(r => {
         const isPending = r.status === 'Pending Verification';
         const isRet = r.status === 'Returned';
+        const isDonated = r.status === 'Donated';
 
         let statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Awaiting Owner</span>`;
-        if (isPending) statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">🔔 Pending Drop-off</span>`;
-        else if (isRet) {
+        if (isPending) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">🔔 Pending Drop-off</span>`;
+        } else if (isRet) {
           const receiverPhotoLink = (r.claimantPhotoBase64 && r.claimantPhotoBase64.startsWith('data:image'))
             ? `<button onclick="window.viewPhotoByDoc('${r.docId}', 'claimant')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[10px]">📸 View Receiver Photo</button>`
             : '';
@@ -564,15 +767,31 @@
               ${receiverPhotoLink}
             </div>
           `;
+        } else if (isDonated) {
+          statusBadge = `
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 inline-block">🎁 Donated</span>
+            <div class="mt-1.5 text-[11px] text-slate-600 bg-indigo-50/50 p-2 rounded-lg border border-indigo-100 leading-relaxed">
+              <div><strong>Recipient / Org:</strong> ${r.donatedTo || '-'}</div>
+              <div><strong>Time:</strong> ${r.donatedDateTime || '-'}</div>
+              <div class="text-indigo-800 font-medium"><strong>Donated by:</strong> ${r.donatedBy || '-'}</div>
+            </div>
+          `;
         }
 
-        let actionBtn = '';
+        let actionBtns = [];
         if (isPending) {
-          actionBtn = `<button onclick="window.confirmReceiveModal('${r.docId}', '${r.itemId}', '${r.item}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">✓ Confirm Received</button>`;
-        } else if (isRet) {
-          actionBtn = `<button onclick="window.undoReturn('${r.docId}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold">Undo</button>`;
+          actionBtns.push(`<button onclick="window.confirmReceiveModal('${r.docId}', '${r.itemId}', '${r.item}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">✓ Confirm Received</button>`);
+        } else if (isRet || isDonated) {
+          actionBtns.push(`<button onclick="window.undoArchive('${r.docId}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold">Undo</button>`);
         } else {
-          actionBtn = `<button onclick="window.openReturnModal('${r.docId}', '${r.itemId}', '${r.item}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Mark Returned</button>`;
+          actionBtns.push(`<button onclick="window.openReturnModal('${r.docId}', '${r.itemId}', '${r.item}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Mark Returned</button>`);
+          if (canDonateOrDelete) {
+            actionBtns.push(`<button onclick="window.openDonateModal('${r.docId}', '${r.itemId}', '${r.item}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">🎁 Donate</button>`);
+          }
+        }
+
+        if (canDonateOrDelete) {
+          actionBtns.push(`<button onclick="window.removeItem('${r.docId}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold">Delete</button>`);
         }
 
         const photoBtn = (r.imageBase64 && r.imageBase64.startsWith('data:image'))
@@ -603,15 +822,14 @@
             </td>
             <td class="py-3 px-3 align-top">${statusBadge}</td>
             <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap align-top">
-              ${actionBtn}
-              <button onclick="window.removeItem('${r.docId}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold">Delete</button>
+              ${actionBtns.join(' ')}
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // ยืนยันรับของเข้าจุดพัก พร้อมระบุชื่อเจ้าหน้าที่ + ผูกอีเมลที่ล็อกอินอยู่ให้อัตโนมัติ
+    // Confirm Item Received
     window.confirmReceiveModal = async (docId, itemId, itemName) => {
       const { value: staffName } = await Swal.fire({
         title: `Confirm Item Received`,
@@ -647,7 +865,7 @@
       }
     };
 
-    // เปิดหน้าต่างกรอกข้อมูลผู้มารับคืน + ชื่อเจ้าหน้าที่ผู้คืนของ + ผูกอีเมล + รูปถ่าย
+    // Return Item Modal
     window.openReturnModal = async (docId, itemId, itemName) => {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -747,8 +965,63 @@
       }
     };
 
-    window.undoReturn = async (docId) => {
-      const res = await Swal.fire({ title: 'Revert status to Awaiting Owner?', icon: 'question', showCancelButton: true, confirmButtonColor: '#d97706' });
+    // Donate Item Modal (Admin / Super Admin only)
+    window.openDonateModal = async (docId, itemId, itemName) => {
+      if (currentUserRole !== 'admin' && currentUserRole !== 'super_admin') return;
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      const defaultDateTime = now.toISOString().slice(0, 16);
+
+      const { value: formValues } = await Swal.fire({
+        title: `🎁 Donate Unclaimed Item`,
+        html: `
+          <div class="text-left space-y-3 text-xs mt-2">
+            <div class="p-2.5 rounded-lg bg-indigo-50 text-indigo-900 font-semibold">
+              Item: ${itemName} (${itemId})
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">1. Donated To / Foundation / Purpose *</label>
+              <input id="swal-donate-to" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="e.g., Student Council Charity Drive / Local Foundation">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">2. Date & Time Donated *</label>
+              <input id="swal-donate-datetime" type="datetime-local" value="${defaultDateTime}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block font-bold text-indigo-900 mb-1">3. Authorized By Staff *</label>
+              <input id="swal-donate-staff" value="${currentUserDisplayName}" class="w-full rounded-lg border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-sm">
+              <p class="text-[11px] text-slate-400 mt-0.5">Account logged: ${currentUserEmail}</p>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Confirm Donation',
+        confirmButtonColor: '#4f46e5',
+        preConfirm: () => {
+          const to = document.getElementById('swal-donate-to').value.trim();
+          const dt = document.getElementById('swal-donate-datetime').value;
+          const staff = document.getElementById('swal-donate-staff').value.trim();
+          if (!to || !dt || !staff) {
+            Swal.showValidationMessage('Please enter Recipient/Foundation, Date/Time, and Staff Name.');
+            return false;
+          }
+          return { to, dt: dt.replace('T', ' '), staff };
+        }
+      });
+
+      if (formValues) {
+        await updateDoc(doc(db, "lost_items", docId), {
+          status: 'Donated',
+          donatedTo: formValues.to,
+          donatedDateTime: formValues.dt,
+          donatedBy: `${formValues.staff} (${currentUserEmail})`
+        });
+        Swal.fire({ icon: 'success', title: 'Item Moved to Donated History!', timer: 1400, showConfirmButton: false });
+      }
+    };
+
+    window.undoArchive = async (docId) => {
+      const res = await Swal.fire({ title: 'Revert status back to Awaiting Owner?', icon: 'question', showCancelButton: true, confirmButtonColor: '#d97706' });
       if (res.isConfirmed) {
         await updateDoc(doc(db, "lost_items", docId), {
           status: 'Awaiting Owner',
@@ -757,13 +1030,17 @@
           claimantPhone: '',
           returnedDateTime: '',
           returnedBy: '',
-          claimantPhotoBase64: ''
+          claimantPhotoBase64: '',
+          donatedTo: '',
+          donatedDateTime: '',
+          donatedBy: ''
         });
       }
     };
 
     window.removeItem = async (docId) => {
-      const res = await Swal.fire({ title: 'Delete this record?', text: 'Fake or unverified reports can be permanently deleted.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+      if (currentUserRole !== 'admin' && currentUserRole !== 'super_admin') return;
+      const res = await Swal.fire({ title: 'Permanently delete this record?', text: 'Use Delete only for duplicate or fake entries. For charity, use Donate.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
       if (res.isConfirmed) await deleteDoc(doc(db, "lost_items", docId));
     };
 
