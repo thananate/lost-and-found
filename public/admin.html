@@ -36,22 +36,33 @@
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-8">
 
-    <!-- Login Box -->
+    <!-- Login Box (Hybrid: Google Sign-In + Station Email/Password) -->
     <div id="loginSection" class="max-w-md mx-auto card rounded-3xl p-8">
       <h2 class="text-lg font-bold text-slate-800 text-center">Staff Authentication</h2>
-      <p class="text-xs text-slate-500 text-center mt-1 mb-6">Sign in with your IPS Administrator account</p>
+      <p class="text-xs text-slate-500 text-center mt-1 mb-6">Sign in with authorized IPS Google Account or Station Account</p>
       
+      <!-- Google Sign-In Button -->
+      <button type="button" id="btnGoogleLogin" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm flex items-center justify-center gap-3 transition">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
+        Sign in with Google
+      </button>
+
+      <div class="relative my-6">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+        <div class="relative flex justify-center text-xs"><span class="px-3 bg-white text-slate-400">Or use Station / Admin Email</span></div>
+      </div>
+
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
-          <input type="email" id="adminEmail" required placeholder="admin@ips.ac.th" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Station / Admin Email</label>
+          <input type="email" id="adminEmail" required placeholder="e.g., office@ips.ac.th" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
           <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-bold text-sm transition">
-          Sign In
+          Sign In with Email
         </button>
       </form>
     </div>
@@ -73,16 +84,16 @@
               <option value="Awaiting Owner">⏳ Awaiting Owner (รับของแล้ว/รอเจ้าของ)</option>
               <option value="Returned">✅ Returned (คืนเจ้าของแล้ว)</option>
             </select>
-            <input type="text" id="adminSearch" placeholder="Search ID, item, finder, claimant..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-56">
+            <input type="text" id="adminSearch" placeholder="Search ID, item, finder, staff..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-56">
           </div>
         </div>
 
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-              <th class="py-3 px-3">Ref ID / Item Photo</th>
+              <th class="py-3 px-3">Ref ID / Photo</th>
               <th class="py-3 px-3">Item & Category</th>
-              <th class="py-3 px-3">Drop-off Point</th>
+              <th class="py-3 px-3">Drop-off & Staff Log</th>
               <th class="py-3 px-3">Finder / Student ID</th>
               <th class="py-3 px-3">Status & Return Log</th>
               <th class="py-3 px-3 text-right">Actions</th>
@@ -134,7 +145,33 @@
         </div>
       </div>
 
-      <!-- SECTION 3: DROP-OFF POINT & CATEGORY SETTINGS -->
+      <!-- SECTION 3: AUTHORIZED STAFF WHITELIST -->
+      <div class="card rounded-2xl p-6">
+        <div class="mb-4 pb-3 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">🔐 Authorized Google Staff List (รายชื่ออีเมลเจ้าหน้าที่ที่อนุญาตให้ล็อกอินด้วย Google)</h2>
+          <p class="text-xs text-slate-500">Add staff Gmail / Google Workspace emails here so students cannot access the staff portal.</p>
+        </div>
+
+        <form id="whitelistForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+          <div class="sm:col-span-5">
+            <input type="email" id="staffEmailInput" required placeholder="Staff Email (e.g., nida@ips.ac.th)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+          </div>
+          <div class="sm:col-span-5">
+            <input type="text" id="staffRoleInput" required placeholder="Name / Role (e.g., P'Nida - Office)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold transition">
+              + Allow Staff
+            </button>
+          </div>
+        </form>
+
+        <div id="whitelistContainer" class="flex flex-wrap gap-2">
+          <span class="text-xs text-slate-400">Loading authorized staff...</span>
+        </div>
+      </div>
+
+      <!-- SECTION 4: DROP-OFF POINT & CATEGORY SETTINGS -->
       <div class="card rounded-2xl p-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-4 border-b border-slate-100">
           <div>
@@ -174,28 +211,67 @@
 
   <script type="module">
     import { db, auth } from "./js/firebase-init.js";
-    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { collection, query, orderBy, onSnapshot, doc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { collection, query, orderBy, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     let allRecords = [];
     let allCategories = [];
     let currentLeaderboard = [];
+    let currentUserEmail = "";
+    let currentUserDisplayName = "";
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       if (user) {
+        const isGoogleUser = user.providerData.some(p => p.providerId === 'google.com');
+        if (isGoogleUser) {
+          const emailKey = user.email.toLowerCase();
+          const whitelistDoc = await getDoc(doc(db, "staff_whitelist", emailKey));
+          if (!whitelistDoc.exists()) {
+            await signOut(auth);
+            Swal.fire({
+              icon: 'error',
+              title: 'Access Denied',
+              text: `The Google account (${user.email}) is not authorized as staff. Please ask the administrator to add your email to the whitelist.`
+            });
+            return;
+          }
+          currentUserDisplayName = whitelistDoc.data().roleName || user.displayName || "";
+        } else {
+          currentUserDisplayName = user.displayName || "";
+        }
+
+        currentUserEmail = user.email;
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('adminPanel').classList.remove('hidden');
         document.getElementById('btnLogout').classList.remove('hidden');
-        document.getElementById('adminUserLabel').innerText = `Logged in as: ${user.email}`;
+        document.getElementById('adminUserLabel').innerText = `Logged in as: ${currentUserEmail} ${currentUserDisplayName ? '(' + currentUserDisplayName + ')' : ''}`;
+        
         listenToDatabase();
         listenToCategories();
+        listenToWhitelist();
       } else {
+        currentUserEmail = "";
+        currentUserDisplayName = "";
         document.getElementById('loginSection').classList.remove('hidden');
         document.getElementById('adminPanel').classList.add('hidden');
         document.getElementById('btnLogout').classList.add('hidden');
       }
     });
 
+    // Google Sign-In
+    document.getElementById('btnGoogleLogin').addEventListener('click', async () => {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code !== 'auth/popup-closed-by-user') {
+          Swal.fire('Google Sign-In Error', err.message, 'error');
+        }
+      }
+    });
+
+    // Email/Password Sign-In
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -206,6 +282,46 @@
     });
 
     document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
+
+    // --- STAFF WHITELIST MANAGEMENT ---
+    function listenToWhitelist() {
+      onSnapshot(collection(db, "staff_whitelist"), (snapshot) => {
+        const container = document.getElementById('whitelistContainer');
+        if (snapshot.empty) {
+          container.innerHTML = `<span class="text-xs text-slate-400">No Google emails whitelisted yet. Add staff emails above.</span>`;
+          return;
+        }
+        container.innerHTML = snapshot.docs.map(d => {
+          const data = d.data();
+          return `
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-xs">
+              <span class="font-bold text-blue-950">${data.email}</span>
+              <span class="text-slate-500">(${data.roleName})</span>
+              <button onclick="window.removeWhitelist('${d.id}')" class="text-red-500 hover:text-red-700 font-bold ml-1">×</button>
+            </div>
+          `;
+        }).join('');
+      });
+    }
+
+    document.getElementById('whitelistForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('staffEmailInput').value.trim().toLowerCase();
+      const roleName = document.getElementById('staffRoleInput').value.trim();
+      await setDoc(doc(db, "staff_whitelist", email), {
+        email: email,
+        roleName: roleName,
+        addedBy: currentUserEmail,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById('whitelistForm').reset();
+      Swal.fire({ icon: 'success', title: 'Staff Authorized', timer: 1200, showConfirmButton: false });
+    });
+
+    window.removeWhitelist = async (emailId) => {
+      const res = await Swal.fire({ title: `Remove ${emailId}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
+      if (res.isConfirmed) await deleteDoc(doc(db, "staff_whitelist", emailId));
+    };
 
     // --- TOP FINDERS LEADERBOARD ---
     function renderTopFinders() {
@@ -289,15 +405,15 @@
     document.getElementById('btnExportAllItems').addEventListener('click', () => {
       const rows = [[
         "Ref ID", "Date Found", "Item", "Category", "Color", "Brand", "Found At", "Dropped At", 
-        "Finder", "Finder Student ID", "Grade/Class", "House", "Status", 
-        "Claimant Name", "Claimant ID/Class", "Claimant Phone", "Returned Date & Time", "Claimant Photo Attached"
+        "Finder", "Finder Student ID", "Grade/Class", "House", "Status", "Received By Staff (Name & Email)",
+        "Claimant Name", "Claimant ID/Class", "Claimant Phone", "Returned Date & Time", "Returned By Staff (Name & Email)", "Claimant Photo Attached"
       ]];
       allRecords.forEach(r => {
         rows.push([
           r.itemId, r.foundDate, r.item, r.category, r.color, r.brand, r.location, r.dropPoint,
-          r.finder, r.studentId || '-', r.gradeClass, r.house, r.status,
+          r.finder, r.studentId || '-', r.gradeClass, r.house, r.status, r.verifiedBy || '-',
           r.claimantName || '-', r.claimantInfo || '-', r.claimantPhone || '-', r.returnedDateTime || '-',
-          r.claimantPhotoBase64 ? 'Yes' : 'No'
+          r.returnedBy || '-', r.claimantPhotoBase64 ? 'Yes' : 'No'
         ]);
       });
       downloadCSV(`IPS_Lost_Found_Full_Report_${new Date().toISOString().slice(0,10)}.csv`, rows);
@@ -410,7 +526,7 @@
       const st = document.getElementById('adminStatusFilter').value;
 
       const filtered = allRecords.filter(r => {
-        const matchKw = !kw || [r.itemId, r.item, r.category, r.dropPoint, r.finder, r.studentId, r.house, r.claimantName, r.claimantPhone].join(' ').toLowerCase().includes(kw);
+        const matchKw = !kw || [r.itemId, r.item, r.category, r.dropPoint, r.finder, r.studentId, r.house, r.claimantName, r.claimantPhone, r.verifiedBy, r.returnedBy].join(' ').toLowerCase().includes(kw);
         const matchSt = st === 'all' || r.status === st;
         return matchKw && matchSt;
       });
@@ -438,6 +554,7 @@
               <div><strong>Receiver:</strong> ${r.claimantName || '-'} (${r.claimantInfo || '-'})</div>
               <div><strong>Tel:</strong> ${r.claimantPhone || '-'}</div>
               <div><strong>Time:</strong> ${r.returnedDateTime || '-'}</div>
+              <div class="text-blue-800 font-medium"><strong>Returned by:</strong> ${r.returnedBy || '-'}</div>
               ${receiverPhotoLink}
             </div>
           `;
@@ -445,7 +562,7 @@
 
         let actionBtn = '';
         if (isPending) {
-          actionBtn = `<button onclick="window.toggleStatus('${r.docId}', 'Awaiting Owner')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">✓ Confirm Received</button>`;
+          actionBtn = `<button onclick="window.confirmReceiveModal('${r.docId}', '${r.itemId}', '${r.item}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">✓ Confirm Received</button>`;
         } else if (isRet) {
           actionBtn = `<button onclick="window.undoReturn('${r.docId}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold">Undo</button>`;
         } else {
@@ -454,6 +571,10 @@
 
         const photoBtn = (r.imageBase64 && r.imageBase64.startsWith('data:image'))
           ? `<button onclick="window.viewPhotoByDoc('${r.docId}', 'item')" class="mt-1 text-[11px] text-blue-600 hover:underline block">🖼️ Item Photo</button>`
+          : '';
+
+        const verifiedStaffInfo = r.verifiedBy 
+          ? `<div class="mt-1 text-[10px] text-slate-500">Checked in by:<br><strong class="text-slate-700">${r.verifiedBy}</strong></div>`
           : '';
 
         return `
@@ -468,6 +589,7 @@
             </td>
             <td class="py-3 px-3 align-top">
               <span class="px-2 py-1 rounded-md bg-blue-50 text-blue-900 font-bold text-[11px]">📍 ${r.dropPoint || '-'}</span>
+              ${verifiedStaffInfo}
             </td>
             <td class="py-3 px-3 align-top">
               <div class="font-semibold text-slate-800">${r.finder} <span class="text-[11px] font-mono text-slate-500">(${r.studentId || '-'})</span></div>
@@ -483,7 +605,43 @@
       }).join('');
     }
 
-    // เปิดหน้าต่างกรอกข้อมูลและถ่ายรูปผู้มารับคืน
+    // ยืนยันรับของเข้าจุดพัก พร้อมระบุชื่อเจ้าหน้าที่ + ผูกอีเมลที่ล็อกอินอยู่ให้อัตโนมัติ
+    window.confirmReceiveModal = async (docId, itemId, itemName) => {
+      const { value: staffName } = await Swal.fire({
+        title: `Confirm Item Received`,
+        html: `
+          <div class="text-left text-xs space-y-2 mt-2">
+            <div class="p-2.5 rounded-lg bg-blue-50 text-blue-900 font-semibold">
+              Item: ${itemName} (${itemId})
+            </div>
+            <label class="block font-bold text-slate-700">Staff On Duty Name (ชื่อเจ้าหน้าที่ผู้รับของ) *</label>
+            <input id="swal-receive-staff" value="${currentUserDisplayName}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="e.g., P'Nida, Kru Somchai">
+            <p class="text-[11px] text-slate-400">Account logged: ${currentUserEmail}</p>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Confirm Received',
+        confirmButtonColor: '#2563eb',
+        preConfirm: () => {
+          const val = document.getElementById('swal-receive-staff').value.trim();
+          if (!val) {
+            Swal.showValidationMessage('Please enter the name of the staff receiving this item.');
+            return false;
+          }
+          return val;
+        }
+      });
+
+      if (staffName) {
+        await updateDoc(doc(db, "lost_items", docId), {
+          status: 'Awaiting Owner',
+          verifiedBy: `${staffName} (${currentUserEmail})`
+        });
+        Swal.fire({ icon: 'success', title: 'Item Verified & Points Awarded!', timer: 1300, showConfirmButton: false });
+      }
+    };
+
+    // เปิดหน้าต่างกรอกข้อมูลผู้มารับคืน + ชื่อเจ้าหน้าที่ผู้คืนของ + ผูกอีเมล + รูปถ่าย
     window.openReturnModal = async (docId, itemId, itemName) => {
       const now = new Date();
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -513,8 +671,13 @@
               <label class="block font-bold text-slate-700 mb-1">4. Date & Time Returned (วันที่และเวลารับคืน) *</label>
               <input id="swal-return-datetime" type="datetime-local" value="${defaultDateTime}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             </div>
+            <div>
+              <label class="block font-bold text-blue-900 mb-1">5. Staff Returning Item (ชื่อเจ้าหน้าที่ผู้ส่งมอบคืน) *</label>
+              <input id="swal-return-staff" value="${currentUserDisplayName}" class="w-full rounded-lg border border-blue-300 bg-blue-50/40 px-3 py-2 text-sm" placeholder="e.g., P'Nida, Kru Somchai">
+              <p class="text-[11px] text-slate-400 mt-0.5">Account logged: ${currentUserEmail}</p>
+            </div>
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <label class="block font-bold text-slate-700 mb-1">5. 📸 Receiver Photo Proof (รูปถ่ายผู้รับคืน — Optional)</label>
+              <label class="block font-bold text-slate-700 mb-1">6. 📸 Receiver Photo Proof (รูปถ่ายผู้รับคืน — Optional)</label>
               <input id="swal-claimant-photo" type="file" accept="image/*" capture="environment" class="text-xs w-full">
               <img id="swal-claimant-preview" class="hidden mt-2 max-h-28 rounded border">
             </div>
@@ -554,12 +717,13 @@
           const info = document.getElementById('swal-claimant-info').value.trim();
           const phone = document.getElementById('swal-claimant-phone').value.trim();
           const dt = document.getElementById('swal-return-datetime').value;
+          const staff = document.getElementById('swal-return-staff').value.trim();
 
-          if (!name || !phone || !dt) {
-            Swal.showValidationMessage('Please enter Receiver Name, Phone Number, and Date/Time.');
+          if (!name || !phone || !dt || !staff) {
+            Swal.showValidationMessage('Please enter Receiver Name, Phone Number, Date/Time, and Staff Name.');
             return false;
           }
-          return { name, info: info || '-', phone, dt: dt.replace('T', ' '), photo: compressedClaimantPhoto };
+          return { name, info: info || '-', phone, dt: dt.replace('T', ' '), staff, photo: compressedClaimantPhoto };
         }
       });
 
@@ -570,6 +734,7 @@
           claimantInfo: formValues.info,
           claimantPhone: formValues.phone,
           returnedDateTime: formValues.dt,
+          returnedBy: `${formValues.staff} (${currentUserEmail})`,
           claimantPhotoBase64: formValues.photo
         });
         Swal.fire({ icon: 'success', title: 'Return Recorded!', timer: 1400, showConfirmButton: false });
@@ -585,13 +750,10 @@
           claimantInfo: '',
           claimantPhone: '',
           returnedDateTime: '',
+          returnedBy: '',
           claimantPhotoBase64: ''
         });
       }
-    };
-
-    window.toggleStatus = async (docId, newStatus) => {
-      await updateDoc(doc(db, "lost_items", docId), { status: newStatus });
     };
 
     window.removeItem = async (docId) => {
