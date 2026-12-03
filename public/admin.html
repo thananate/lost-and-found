@@ -211,7 +211,7 @@
 
   <script type="module">
     import { db, auth } from "./js/firebase-init.js";
-    import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { collection, query, orderBy, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     let allRecords = [];
@@ -219,10 +219,6 @@
     let currentLeaderboard = [];
     let currentUserEmail = "";
     let currentUserDisplayName = "";
-
-    getRedirectResult(auth).catch((err) => {
-      Swal.fire('Google Sign-In Error', err.message, 'error');
-    });
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -262,11 +258,23 @@
       }
     });
 
-    // Google Sign-In (Redirect mode for cross-browser compatibility)
-    document.getElementById('btnGoogleLogin').addEventListener('click', () => {
+    // Google Sign-In (Popup mode for reliable cross-domain execution on GitHub Pages)
+    document.getElementById('btnGoogleLogin').addEventListener('click', async () => {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      signInWithRedirect(auth, provider);
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === 'auth/popup-blocked') {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Pop-up Blocked',
+            text: 'กรุณากดอนุญาต (Allow Pop-ups) ที่แถบด้านบนของเบราว์เซอร์ แล้วกดปุ่ม Sign in with Google อีกครั้งครับ'
+          });
+        } else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+          Swal.fire('Google Sign-In Error', err.message, 'error');
+        }
+      }
     });
 
     // Email/Password Sign-In
