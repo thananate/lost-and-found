@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administrator Portal | International Pioneers School Bangkok</title>
+  <title>Preview: Administrator Portal | International Pioneers School Bangkok</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; color: #0f172a; }
@@ -14,447 +13,134 @@
 </head>
 <body class="pb-14">
 
+  <!-- Preview Banner -->
+  <div class="bg-amber-400 text-slate-950 text-center text-xs font-extrabold py-1.5 px-4">
+    👀 LIVE LAYOUT PREVIEW — ปรับป้ายสถานะ "Awaiting Owner" ให้เรียงบรรทัดเดียวสวยงาม ไม่ตกบรรทัดแล้วครับ
+  </div>
+
   <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg border-b-4 border-red-600">
     <div class="w-full max-w-[96%] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-4 text-center sm:text-left">
-        <img src="IPS%20logo.png" alt="IPS Logo" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-full bg-white/10">
+        <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center font-extrabold text-xl border border-white/20">IPS</div>
         <div>
           <span class="text-[11px] font-bold tracking-widest uppercase text-red-400">International Pioneers School Bangkok</span>
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">ADMINISTRATOR DASHBOARD</h1>
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-2">
-        <button id="btnBackupData" class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+        <button class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
           💾 Backup Data (JSON)
         </button>
-        <button id="btnLogout" class="hidden px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
+        <button class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
           Logout
         </button>
-        <a href="index.html" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+        <button class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
           ← Back to Home
-        </a>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="w-full max-w-[96%] 2xl:max-w-[1600px] mx-auto px-2 sm:px-6 mt-6 sm:mt-8">
-
-    <!-- Login Box -->
-    <div id="loginSection" class="max-w-md mx-auto card rounded-3xl p-8">
-      <h2 class="text-lg font-bold text-slate-800 text-center">Staff Authentication</h2>
-      <p class="text-xs text-slate-500 text-center mt-1 mb-6">Sign in with an authorized IPS Google Account or Station Account</p>
-      
-      <button type="button" id="btnGoogleLogin" class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm flex items-center justify-center gap-3 transition">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
-        Sign in with Google
-      </button>
-
-      <div class="relative my-6">
-        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
-        <div class="relative flex justify-center text-xs"><span class="px-3 bg-white text-slate-400">Or use Station / Admin Email</span></div>
-      </div>
-
-      <form id="loginForm" class="space-y-4">
+  <main class="w-full max-w-[96%] 2xl:max-w-[1600px] mx-auto px-2 sm:px-6 mt-6 sm:mt-8 space-y-8">
+    
+    <!-- SECTION 1: MANAGE & VERIFY REPORTED ITEMS -->
+    <div class="card rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Station / Admin Email</label>
-          <input type="email" id="adminEmail" required placeholder="e.g., office@ips.ac.th" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-          <input type="password" id="adminPassword" required placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-bold text-sm transition">
-          Sign In with Email
-        </button>
-      </form>
-    </div>
-
-    <!-- Admin Panel -->
-    <div id="adminPanel" class="hidden space-y-8">
-      
-      <!-- SECTION 1: MANAGE & VERIFY REPORTED ITEMS -->
-      <div class="card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">📦 Verify & Manage Reported Items</h2>
-            <div class="flex flex-wrap items-center gap-2 mt-1">
-              <p id="adminUserLabel" class="text-xs text-slate-500"></p>
-              <span id="adminRoleBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-100 text-blue-900"></span>
-            </div>
-          </div>
-
-          <!-- Active vs History Tabs -->
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <button type="button" id="tabActive" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-sm transition">
-                📋 Active Items (<span id="countActive">0</span>)
-              </button>
-              <button type="button" id="tabHistory" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition">
-                🗂️ History: Returned / Donated (<span id="countHistory">0</span>)
-              </button>
-            </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">📦 Verify & Manage Reported Items</h2>
+          <div class="flex flex-wrap items-center gap-2 mt-1">
+            <p class="text-xs text-slate-500">Logged in as: thepsintopsakul.thananate@ips.ac.th (thananate thepsintopsakul)</p>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-purple-100 text-purple-900">SUPER_ADMIN</span>
           </div>
         </div>
 
-        <!-- Filters -->
-        <div class="flex flex-wrap justify-end gap-2 mb-4 pb-3 border-b border-slate-100">
-          <select id="adminStatusFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
-            <option value="all">All Statuses in Tab</option>
-            <option value="Pending Verification">🔔 Pending Verification</option>
-            <option value="Awaiting Owner">⏳ Awaiting Owner</option>
-            <option value="Returned">✅ Returned</option>
-            <option value="Donated">🎁 Donated</option>
-          </select>
-          <input type="text" id="adminSearch" placeholder="Search ID, item, finder, staff..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-72">
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[980px]">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
-                <th class="py-3 px-3 whitespace-nowrap">Ref ID / Photo</th>
-                <th class="py-3 px-3">Item & Category</th>
-                <th class="py-3 px-3">Drop-off & Staff Log</th>
-                <th class="py-3 px-3">Finder / Student ID</th>
-                <th class="py-3 px-3">Status & Audit Log</th>
-                <th class="py-3 px-3 text-right whitespace-nowrap">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="adminTableBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="6" class="py-8 text-center text-slate-400">Loading records...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- SECTION 2: MONTHLY REPORT, PRINT & BATCH DONATION -->
-      <div class="card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-5 pb-4 border-b border-slate-100">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">📊 Monthly Summary Report & Batch Donation</h2>
-            <p class="text-xs text-slate-500">Review monthly item statistics, print paper audit sheets, or donate all unclaimed items for the selected month.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="monthlyFilterSelect" class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold bg-white text-blue-950">
-              <option value="all">📅 All Months</option>
-            </select>
-            <button type="button" id="btnPrintMonthlyReport" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">
-              🖨️ Print Summary & List
-            </button>
-            <button type="button" id="btnBatchDonateMonth" class="hidden px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-              🎁 Donate All Unclaimed (<span id="batchDonateCount">0</span>)
-            </button>
-          </div>
-        </div>
-
-        <!-- Monthly Summary Metric Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-            <div class="text-[11px] font-bold uppercase text-slate-500">Total Reported</div>
-            <div id="mStatTotal" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 text-center">
-            <div class="text-[11px] font-bold uppercase text-purple-700">Pending Drop-off</div>
-            <div id="mStatPending" class="text-2xl font-extrabold text-purple-900 mt-0.5">0</div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-center">
-            <div class="text-[11px] font-bold uppercase text-amber-700">Awaiting Owner</div>
-            <div id="mStatAwaiting" class="text-2xl font-extrabold text-amber-800 mt-0.5">0</div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center">
-            <div class="text-[11px] font-bold uppercase text-emerald-700">Returned</div>
-            <div id="mStatReturned" class="text-2xl font-extrabold text-emerald-800 mt-0.5">0</div>
-          </div>
-          <div class="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-center">
-            <div class="text-[11px] font-bold uppercase text-indigo-700">Donated</div>
-            <div id="mStatDonated" class="text-2xl font-extrabold text-indigo-800 mt-0.5">0</div>
-          </div>
-        </div>
-
-        <!-- Monthly Item Breakdown Table -->
-        <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse min-w-[850px]">
-            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
-              <tr>
-                <th class="py-2.5 px-3">Ref ID</th>
-                <th class="py-2.5 px-3">Date Found</th>
-                <th class="py-2.5 px-3">Item & Color</th>
-                <th class="py-2.5 px-3">Category / Location</th>
-                <th class="py-2.5 px-3">Finder</th>
-                <th class="py-2.5 px-3">Status</th>
-                <th class="py-2.5 px-3">Recipient / Notes</th>
-              </tr>
-            </thead>
-            <tbody id="monthlyReportBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="7" class="py-6 text-center text-slate-400">Loading monthly report...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- SECTION 3: TOP FINDERS REPORT & EXPORT -->
-      <div class="card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-4 border-b border-slate-100">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">🏆 Verified Top Finders Report</h2>
-            <p class="text-xs text-slate-500">Only verified items (Awaiting Owner / Returned / Donated) are counted toward House points.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="reportPeriod" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
-              <option value="all">📅 All Time</option>
-              <option value="month">📆 This Month</option>
-            </select>
-            <button id="btnExportFinders" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
-              📥 Export Top Finders (CSV)
-            </button>
-            <button id="btnExportAllItems" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
-              📊 Export All Items (CSV)
-            </button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[700px]">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
-                <th class="py-2.5 px-3 w-16">Rank</th>
-                <th class="py-2.5 px-3">Finder Name</th>
-                <th class="py-2.5 px-3">Student ID</th>
-                <th class="py-2.5 px-3">Grade / Class</th>
-                <th class="py-2.5 px-3">School House</th>
-                <th class="py-2.5 px-3 text-right">Verified Items</th>
-              </tr>
-            </thead>
-            <tbody id="topFindersBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="6" class="py-6 text-center text-slate-400">Calculating report...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- SECTION 4: AUTHORIZED STAFF WHITELIST (SUPER_ADMIN ONLY) -->
-      <div id="staffManagementSection" class="hidden card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-slate-100">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">🔐 Authorized Google Staff List (Super Admin Only)</h2>
-            <p class="text-xs text-slate-500">Manage staff roles (super_admin, admin, teacher) or bulk import directly from a Google Sheets CSV file.</p>
-          </div>
-          <div>
-            <input type="file" id="csvFileInput" accept=".csv" class="hidden">
-            <button type="button" id="btnImportCsv" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-              📥 Import Staff CSV
-            </button>
-          </div>
-        </div>
-
-        <form id="whitelistForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
-          <div class="sm:col-span-4">
-            <input type="email" id="staffEmailInput" required placeholder="Staff Email (e.g., teacher@ips.ac.th)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-          </div>
-          <div class="sm:col-span-3">
-            <input type="text" id="staffNameInput" required placeholder="Full Name (e.g., Somchai Jaidee)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-          </div>
-          <div class="sm:col-span-2">
-            <input type="text" id="staffDeptInput" placeholder="Department (e.g., ICT, Primary)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-          </div>
-          <div class="sm:col-span-2">
-            <select id="staffRoleSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
-              <option value="teacher">teacher</option>
-              <option value="admin">admin</option>
-              <option value="super_admin">super_admin</option>
-            </select>
-          </div>
-          <div class="sm:col-span-1">
-            <button type="submit" class="w-full py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white text-xs font-bold transition">
-              + Add
-            </button>
-          </div>
-        </form>
-
-        <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse min-w-[700px]">
-            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
-              <tr>
-                <th class="py-2 px-3">Email</th>
-                <th class="py-2 px-3">Full Name</th>
-                <th class="py-2 px-3">Department</th>
-                <th class="py-2 px-3">System Role</th>
-                <th class="py-2 px-3">Active</th>
-                <th class="py-2 px-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="whitelistTableBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="6" class="py-4 text-center text-slate-400">Loading authorized staff...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- SECTION 5: DROP-OFF POINT & CATEGORY SETTINGS -->
-      <div class="card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-4 border-b border-slate-100">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-800">📍 Category & Drop-off Point Settings</h2>
-            <p class="text-xs text-slate-500">Define item categories, examples, and recommended drop-off locations.</p>
-          </div>
-          <button id="btnSeedDefaults" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition">
-            + Load 3 Default Rules
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-sm">
+            📋 Active Items (2)
+          </button>
+          <button class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500">
+            🗂️ History: Returned / Donated (1)
           </button>
         </div>
-
-        <form id="categoryForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-5">
-          <div class="sm:col-span-3">
-            <input type="text" id="catName" required placeholder="Category (e.g., Valuables)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-          </div>
-          <div class="sm:col-span-4">
-            <input type="text" id="catExamples" required placeholder="Examples (e.g., Wallet, Cash)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-          </div>
-          <div class="sm:col-span-3">
-            <input type="text" id="catDropPoint" required placeholder="Drop-off Point (e.g., Office)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
-          </div>
-          <div class="sm:col-span-2">
-            <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-              + Add Rule
-            </button>
-          </div>
-        </form>
-
-        <div id="categoryList" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="col-span-full text-center py-4 text-xs text-slate-400">Loading drop-off rules...</div>
-        </div>
       </div>
 
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1060px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50/80">
+              <th class="py-3 px-3 w-32">Ref ID / Photo</th>
+              <th class="py-3 px-3 w-52">Item & Category</th>
+              <th class="py-3 px-3 w-64">Drop-off & Staff Log</th>
+              <th class="py-3 px-3 w-60">Finder / Student ID</th>
+              <th class="py-3 px-3 min-w-[160px]">Status & Audit Log</th>
+              <th class="py-3 px-3 text-right w-56">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            
+            <!-- Row 1: Awaiting Owner (Fixed single-line badge!) -->
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-3 align-top whitespace-nowrap">
+                <div class="font-mono font-bold text-blue-900">IPS-2612-499</div>
+                <button class="mt-1 text-[11px] text-blue-600 hover:underline block">🖼️ Item Photo</button>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-bold text-slate-800">Water</div>
+                <div class="text-[11px] text-slate-500">Stationary • Grey / Silver • 2026-12-04</div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <span class="px-2 py-1 rounded-md bg-blue-50 text-blue-900 font-bold text-[11px] inline-block whitespace-nowrap">📍 Store room</span>
+                <div class="mt-1.5 text-[11px] text-slate-500">Checked in by: <strong class="text-slate-700 block">thananate thepsintopsakul (thepsintopsakul.thananate@ips.ac.th)</strong></div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-semibold text-slate-800">EFJ <span class="text-[11px] font-mono text-slate-500">(672356 • Y8)</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Yellow House (Amerigo Vespucci)</div>
+              </td>
+              <td class="py-3 px-3 align-top whitespace-nowrap">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 whitespace-nowrap">
+                  ⏳ Awaiting Owner
+                </span>
+              </td>
+              <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap align-top">
+                <button class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Mark Returned</button>
+                <button class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">🎁 Donate</button>
+                <button class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold">Delete</button>
+              </td>
+            </tr>
+
+            <!-- Row 2: Pending Verification -->
+            <tr class="hover:bg-slate-50 bg-purple-50/40">
+              <td class="py-3 px-3 align-top whitespace-nowrap">
+                <div class="font-mono font-bold text-blue-900">IPS-2612-502</div>
+                <button class="mt-1 text-[11px] text-blue-600 hover:underline block">🖼️ Item Photo</button>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-bold text-slate-800">Apple Watch SE</div>
+                <div class="text-[11px] text-slate-500">1. Valuables • Black • 2026-12-04</div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <span class="px-2 py-1 rounded-md bg-blue-50 text-blue-900 font-bold text-[11px] inline-block whitespace-nowrap">📍 Office</span>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-semibold text-slate-800">Somchai Jaidee <span class="text-[11px] font-mono text-slate-500">(650123 • Y10)</span></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Red House (Vasco da Gama)</div>
+              </td>
+              <td class="py-3 px-3 align-top whitespace-nowrap">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800 whitespace-nowrap">
+                  🔔 Pending Drop-off
+                </span>
+              </td>
+              <td class="py-3 px-3 text-right space-x-1 whitespace-nowrap align-top">
+                <button class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">✓ Confirm Received</button>
+                <button class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold">Delete</button>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
     </div>
 
   </main>
-
-  <script type="module">
-    import { db, auth } from "./js/firebase-init.js";
-    import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-    let allRecords = [];
-    let allCategories = [];
-    let currentLeaderboard = [];
-    let currentMonthlyRecords = [];
-    let currentUserEmail = "";
-    let currentUserDisplayName = "";
-    let currentUserRole = "teacher";
-    let currentViewTab = "active";
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const isGoogleUser = user.providerData.some(p => p.providerId === 'google.com');
-        if (isGoogleUser) {
-          const emailKey = user.email.toLowerCase();
-          const whitelistDoc = await getDoc(doc(db, "staff_whitelist", emailKey));
-          if (!whitelistDoc.exists()) {
-            await signOut(auth);
-            Swal.fire({
-              icon: 'error',
-              title: 'Access Denied',
-              text: `The Google account (${user.email}) is not authorized as staff. Please ask the Super Admin to add your email to the whitelist.`
-            });
-            return;
-          }
-          const staffData = whitelistDoc.data();
-          if (staffData.is_active === false || String(staffData.is_active).toUpperCase() === 'FALSE') {
-            await signOut(auth);
-            Swal.fire({
-              icon: 'error',
-              title: 'Account Inactive',
-              text: `Your staff account (${user.email}) is currently disabled. Please contact the Super Admin.`
-            });
-            return;
-          }
-          currentUserDisplayName = staffData.full_name || staffData.roleName || user.displayName || "";
-          currentUserRole = staffData.system_role || "teacher";
-        } else {
-          currentUserDisplayName = user.displayName || "Station Admin";
-          currentUserRole = "admin";
-        }
-
-        currentUserEmail = user.email;
-        document.getElementById('loginSection').classList.add('hidden');
-        document.getElementById('adminPanel').classList.remove('hidden');
-        document.getElementById('btnLogout').classList.remove('hidden');
-        document.getElementById('adminUserLabel').innerText = `Logged in as: ${currentUserEmail} ${currentUserDisplayName ? '(' + currentUserDisplayName + ')' : ''}`;
-        
-        const canAdminActions = (currentUserRole === 'admin' || currentUserRole === 'super_admin');
-        if (canAdminActions) {
-          document.getElementById('btnBackupData').classList.remove('hidden');
-          document.getElementById('btnBatchDonateMonth').classList.remove('hidden');
-        } else {
-          document.getElementById('btnBackupData').classList.add('hidden');
-          document.getElementById('btnBatchDonateMonth').classList.add('hidden');
-        }
-
-        const roleBadge = document.getElementById('adminRoleBadge');
-        roleBadge.innerText = currentUserRole;
-        if (currentUserRole === 'super_admin') {
-          roleBadge.className = "px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-purple-100 text-purple-900";
-          document.getElementById('staffManagementSection').classList.remove('hidden');
-          listenToWhitelist();
-        } else if (currentUserRole === 'admin') {
-          roleBadge.className = "px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-100 text-blue-900";
-          document.getElementById('staffManagementSection').classList.add('hidden');
-        } else {
-          roleBadge.className = "px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-900";
-          document.getElementById('staffManagementSection').classList.add('hidden');
-        }
-        
-        listenToDatabase();
-        listenToCategories();
-      } else {
-        currentUserEmail = "";
-        currentUserDisplayName = "";
-        currentUserRole = "teacher";
-        document.getElementById('loginSection').classList.remove('hidden');
-        document.getElementById('adminPanel').classList.add('hidden');
-        document.getElementById('btnLogout').classList.add('hidden');
-        document.getElementById('btnBackupData').classList.add('hidden');
-        document.getElementById('staffManagementSection').classList.add('hidden');
-      }
-    });
-
-    // --- BACKUP ALL DATA ---
-    document.getElementById('btnBackupData').addEventListener('click', async () => {
-      if (currentUserRole !== 'admin' && currentUserRole !== 'super_admin') return;
-
-      Swal.fire({
-        title: 'Creating Backup...',
-        text: 'Exporting all database collections to JSON...',
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
-      });
-
-      try {
-        const backupPayload = {
-          exportedAt: new Date().toISOString(),
-          exportedBy: `${currentUserDisplayName} (${currentUserEmail})`,
-          role: currentUserRole,
-          collections: {
-            lost_items: allRecords,
-            categories: allCategories
-          }
-        };
-
-        if (currentUserRole === 'super_admin') {
-          const staffSnap = await getDocs(collection(db, "staff_whitelist"));
-          backupPayload.collections.staff_whitelist = staffSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        }
-
-        const jsonStr = JSON.stringify(backupPayload, null, 2);
-        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
-        const link = document.createElement("a");
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        link.href = URL.createObjectURL(blob);
-        link.download = `IPS_LostFound_Full_Backup_${timestamp}.json`;
-        link.click();
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Backup Downloaded!',
-          text: `Saved ${allRecords.length} item records safely to your computer.`,
-          timer: 2000,
-          showConfirmButton:
+</body>
+</html>
