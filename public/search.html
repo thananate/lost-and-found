@@ -58,22 +58,52 @@
     <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <div class="col-span-full text-center py-12 text-slate-400 text-sm">Loading items from database...</div>
     </div>
+
+    <!-- Pagination Bar (12 items per page) -->
+    <div id="paginationBar" class="hidden card rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-600">
+      <div id="pageInfo" class="font-medium">Showing 1 - 12 of 0 items</div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnPrevPage" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold text-slate-700 transition">
+          ← Previous
+        </button>
+        <span id="pageNumberLabel" class="px-2.5 font-extrabold text-blue-950">Page 1 of 1</span>
+        <button type="button" id="btnNextPage" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-bold text-slate-700 transition">
+          Next →
+        </button>
+      </div>
+    </div>
   </main>
 
   <script type="module">
     import { db } from "./js/firebase-init.js";
-    import { collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { collection, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     let allItems = [];
+    let currentPage = 1;
+    const itemsPerPage = 12;
 
-    const q = query(collection(db, "lost_items"), orderBy("createdAt", "desc"));
+    // Query only verified statuses directly from Firestore
+    const q = query(
+      collection(db, "lost_items"),
+      where("status", "in", ["Awaiting Owner", "Returned", "Donated"]),
+      orderBy("createdAt", "desc")
+    );
+
     onSnapshot(q, (snapshot) => {
-      // Display only verified items (exclude Pending Verification)
-      allItems = snapshot.docs
-        .map(doc => ({ id: doc.id, ...doc.data() }))
-        .filter(item => item.status && item.status !== 'Pending Verification');
+      allItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       updateDropPointOptions(allItems);
       filterAndRender();
+    }, (error) => {
+      // Fallback if composite index is still building
+      console.warn("Using fallback query:", error.message);
+      const fallbackQ = query(collection(db, "lost_items"), orderBy("createdAt", "desc"));
+      onSnapshot(fallbackQ, (snap) => {
+        allItems = snap.docs
+          .map(doc => ({ id: doc.id, ...doc.data() }))
+          .filter(item => item.status && item.status !== 'Pending Verification');
+        updateDropPointOptions(allItems);
+        filterAndRender();
+      });
     });
 
     function updateDropPointOptions(items) {
@@ -125,12 +155,34 @@
 
     function renderCards(items) {
       const grid = document.getElementById('itemsGrid');
+      const paginationBar = document.getElementById('paginationBar');
+
       if (items.length === 0) {
         grid.innerHTML = `<div class="col-span-full card rounded-2xl p-12 text-center text-slate-400 text-sm">No matching items found.</div>`;
+        paginationBar.classList.add('hidden');
         return;
       }
 
-      grid.innerHTML = items.map(entry => {
+      // Calculate pagination slice (12 cards per page)
+      const totalItems = items.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * itemsPerPage;
+      const pageItems = items.slice(startIdx, startIdx + itemsPerPage);
+
+      // Update pagination bar UI
+      if (totalItems > itemsPerPage) {
+        paginationBar.classList.remove('hidden');
+        document.getElementById('pageInfo').innerText = `Showing ${startIdx + 1} - ${Math.min(startIdx + itemsPerPage, totalItems)} of ${totalItems} items`;
+        document.getElementById('pageNumberLabel').innerText = `Page ${currentPage} of ${totalPages}`;
+        document.getElementById('btnPrevPage').disabled = (currentPage <= 1);
+        document.getElementById('btnNextPage').disabled = (currentPage >= totalPages);
+      } else {
+        paginationBar.classList.add('hidden');
+      }
+
+      grid.innerHTML = pageItems.map(entry => {
         const h = entry.house || '';
         let border = 'border-t-slate-400';
         if (h.includes('Red')) border = 'border-t-red-500';
@@ -147,7 +199,7 @@
 
         const imgHtml = (entry.imageBase64 && entry.imageBase64.startsWith('data:image'))
           ? `<div class="mb-3 rounded-xl overflow-hidden bg-slate-100 h-44 border border-slate-100">
-               <img src="${entry.imageBase64}" alt="Item" class="w-full h-full object-cover">
+               <img src="${entry.imageBase64}" alt="Item" loading="lazy" class="w-full h-full object-cover">
              </div>`
           : '';
 
@@ -191,9 +243,40 @@
       return String(str).replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t]));
     }
 
-    document.getElementById('searchInput').addEventListener('input', filterAndRender);
-    document.getElementById('dropPointFilter').addEventListener('change', filterAndRender);
-    document.getElementById('statusFilter').addEventListener('change', filterAndRender);
+    // Pagination buttons
+    document.getElementById('btnPrevPage').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        filterAndRender();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    document.getElementById('btnNextPage').addEventListener('click', () => {
+      currentPage++;
+      filterAndRender();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Debounced Search Input (250ms)
+    let searchTimer = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        currentPage = 1;
+        filterAndRender();
+      }, 250);
+    });
+
+    document.getElementById('dropPointFilter').addEventListener('change', () => {
+      currentPage = 1;
+      filterAndRender();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', () => {
+      currentPage = 1;
+      filterAndRender();
+    });
   </script>
 </body>
 </html>
