@@ -89,21 +89,27 @@
               📋 Active Items (<span id="countActive">0</span>)
             </button>
             <button type="button" id="tabHistory" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition">
-              🗂️ History: Returned / Donated (<span id="countHistory">0</span>)
+              🗂️ History: Returned / Donated (<span id="countHistory">...</span>)
             </button>
           </div>
         </div>
 
         <!-- Filters -->
-        <div class="flex flex-wrap justify-end gap-2 mb-4 pb-3 border-b border-slate-100">
-          <select id="adminStatusFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
-            <option value="all">All Statuses in Tab</option>
-            <option value="Pending Verification">🔔 Pending Verification</option>
-            <option value="Awaiting Owner">⏳ Awaiting Owner</option>
-            <option value="Returned">✅ Returned</option>
-            <option value="Donated">🎁 Donated</option>
-          </select>
-          <input type="text" id="adminSearch" placeholder="Search ID, item, finder, staff..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-72">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div id="historyLoadNotice" class="hidden text-[11px] text-slate-500 flex items-center gap-2">
+            <span>Showing latest history records (up to 300).</span>
+            <button type="button" id="btnLoadAllHistory" class="text-blue-700 font-bold hover:underline">Load older records</button>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 ml-auto">
+            <select id="adminStatusFilter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+              <option value="all">All Statuses in Tab</option>
+              <option value="Pending Verification">🔔 Pending Verification</option>
+              <option value="Awaiting Owner">⏳ Awaiting Owner</option>
+              <option value="Returned">✅ Returned</option>
+              <option value="Donated">🎁 Donated</option>
+            </select>
+            <input type="text" id="adminSearch" placeholder="Search ID, item, finder, staff..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs w-full sm:w-72">
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -119,9 +125,24 @@
               </tr>
             </thead>
             <tbody id="adminTableBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="6" class="py-8 text-center text-slate-400">Loading records...</td></tr>
+              <tr><td colspan="6" class="py-8 text-center text-slate-400">Loading active records...</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- Pagination Controls for Main Table -->
+        <div id="mainPaginationBar" class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-600">
+          <div id="mainPageInfo">Showing 0 - 0 of 0 items</div>
+          <div class="flex items-center gap-1.5">
+            <select id="mainPageSize" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white font-semibold mr-2">
+              <option value="15">15 / page</option>
+              <option value="30">30 / page</option>
+              <option value="50">50 / page</option>
+            </select>
+            <button type="button" id="btnMainPrev" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold">← Prev</button>
+            <span id="mainPageNumber" class="px-2.5 font-bold text-blue-950">Page 1 of 1</span>
+            <button type="button" id="btnMainNext" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold">Next →</button>
+          </div>
         </div>
       </div>
 
@@ -130,11 +151,11 @@
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-5 pb-4 border-b border-slate-100">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-800">📊 Monthly Summary Report & Batch Donation</h2>
-            <p class="text-xs text-slate-500">Review monthly item statistics, print paper audit sheets, or donate all unclaimed items for the selected month.</p>
+            <p class="text-xs text-slate-500">Select a specific month to view statistics, print audit sheets, or batch-donate unclaimed items.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="monthlyFilterSelect" class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold bg-white text-blue-950">
-              <option value="all">📅 All Months</option>
+              <option value="recent">🕒 Recent Active & Loaded</option>
             </select>
             <button type="button" id="btnPrintMonthlyReport" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">
               🖨️ Print Summary & List
@@ -170,9 +191,9 @@
         </div>
 
         <!-- Monthly Item Breakdown Table -->
-        <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse min-w-[850px]">
-            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+            <thead class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
               <tr>
                 <th class="py-2.5 px-3">Ref ID</th>
                 <th class="py-2.5 px-3">Date Found</th>
@@ -184,9 +205,19 @@
               </tr>
             </thead>
             <tbody id="monthlyReportBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="7" class="py-6 text-center text-slate-400">Loading monthly report...</td></tr>
+              <tr><td colspan="7" class="py-6 text-center text-slate-400">Loading report...</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- Pagination Controls for Monthly Report -->
+        <div class="mt-3 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-600">
+          <div id="monthlyPageInfo">Showing 0 - 0 of 0 items</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnMonthlyPrev" class="px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold">← Prev</button>
+            <span id="monthlyPageNumber" class="px-2 font-bold text-blue-950">Page 1 of 1</span>
+            <button type="button" id="btnMonthlyNext" class="px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold">Next →</button>
+          </div>
         </div>
       </div>
 
@@ -199,8 +230,8 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="reportPeriod" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
-              <option value="all">📅 All Time</option>
               <option value="month">📆 This Month</option>
+              <option value="all">📅 All Loaded Records</option>
             </select>
             <button id="btnExportFinders" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
               📥 Export Top Finders (CSV)
@@ -211,10 +242,10 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse min-w-[700px]">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+              <tr>
                 <th class="py-2.5 px-3 w-16">Rank</th>
                 <th class="py-2.5 px-3">Finder Name</th>
                 <th class="py-2.5 px-3">Student ID</th>
@@ -329,16 +360,27 @@
   <script type="module">
     import { db, auth } from "./js/firebase-init.js";
     import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { collection, query, where, orderBy, limit, onSnapshot, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    let allRecords = [];
+    // Separate state for Active (real-time) vs History (lazy-loaded on demand)
+    let activeRecords = [];
+    let historyRecords = [];
+    let isHistoryLoaded = false;
+    let isFullHistoryLoaded = false;
+
     let allCategories = [];
     let currentLeaderboard = [];
     let currentMonthlyRecords = [];
     let currentUserEmail = "";
     let currentUserDisplayName = "";
-    let currentUserRole = "teacher"; // 'super_admin' | 'admin' | 'teacher'
-    let currentViewTab = "active"; // 'active' | 'history'
+    let currentUserRole = "teacher";
+    let currentViewTab = "active";
+
+    // Pagination states
+    let mainCurrentPage = 1;
+    let mainItemsPerPage = 15;
+    let monthlyCurrentPage = 1;
+    const monthlyItemsPerPage = 15;
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -368,7 +410,6 @@
           currentUserDisplayName = staffData.full_name || staffData.roleName || user.displayName || "";
           currentUserRole = staffData.system_role || "teacher";
         } else {
-          // Station / Legacy Email Login defaults to admin
           currentUserDisplayName = user.displayName || "Station Admin";
           currentUserRole = "admin";
         }
@@ -402,7 +443,8 @@
           document.getElementById('staffManagementSection').classList.add('hidden');
         }
         
-        listenToDatabase();
+        populateMonthOptions();
+        listenToActiveItems();
         listenToCategories();
       } else {
         currentUserEmail = "";
@@ -416,24 +458,92 @@
       }
     });
 
+    // Helper: combine loaded records without duplicates
+    function getCombinedLoadedRecords() {
+      const map = new Map();
+      activeRecords.forEach(r => map.set(r.docId, r));
+      historyRecords.forEach(r => map.set(r.docId, r));
+      return Array.from(map.values()).sort((a, b) => (b.foundDate || '').localeCompare(a.foundDate || ''));
+    }
+
+    // 1. Real-time listener ONLY for Active items (fast & lightweight!)
+    function listenToActiveItems() {
+      const q = query(
+        collection(db, "lost_items"),
+        where("status", "in", ["Pending Verification", "Awaiting Owner"])
+      );
+      onSnapshot(q, (snapshot) => {
+        activeRecords = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        
+        document.getElementById('countActive').innerText = activeRecords.length;
+        renderMonthlyReport();
+        renderTopFinders();
+        renderTable();
+      });
+    }
+
+    // 2. Lazy loader for History items (fetched only when History tab, Monthly Report, or Backup is used)
+    async function loadHistoryItems(fetchAll = false) {
+      if (isFullHistoryLoaded) return;
+      if (isHistoryLoaded && !fetchAll) return;
+
+      const tbody = document.getElementById('adminTableBody');
+      if (currentViewTab === 'history') {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-blue-700 font-semibold">⏳ Loading archived records...</td></tr>`;
+      }
+
+      try {
+        let q;
+        if (fetchAll) {
+          q = query(collection(db, "lost_items"), where("status", "in", ["Returned", "Donated"]));
+        } else {
+          q = query(collection(db, "lost_items"), where("status", "in", ["Returned", "Donated"]), limit(300));
+        }
+
+        const snap = await getDocs(q);
+        historyRecords = snap.docs.map(d => ({ docId: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        isHistoryLoaded = true;
+        if (fetchAll || snap.size < 300) {
+          isFullHistoryLoaded = true;
+          document.getElementById('countHistory').innerText = historyRecords.length;
+          document.getElementById('btnLoadAllHistory').classList.add('hidden');
+        } else {
+          document.getElementById('countHistory').innerText = `${historyRecords.length}+`;
+          document.getElementById('btnLoadAllHistory').classList.remove('hidden');
+        }
+
+        renderMonthlyReport();
+        renderTopFinders();
+        renderTable();
+      } catch (err) {
+        console.error("History load error:", err);
+      }
+    }
+
     // --- BACKUP ALL DATA (ADMIN & SUPER_ADMIN) ---
     document.getElementById('btnBackupData').addEventListener('click', async () => {
       if (currentUserRole !== 'admin' && currentUserRole !== 'super_admin') return;
 
       Swal.fire({
-        title: 'Creating Backup...',
-        text: 'Exporting all database collections to JSON...',
+        title: 'Creating Full Backup...',
+        text: 'Fetching all Active & History records to JSON...',
         allowOutsideClick: false,
         didOpen: () => Swal.showLoading()
       });
 
       try {
+        await loadHistoryItems(true);
+        const allCombined = getCombinedLoadedRecords();
+
         const backupPayload = {
           exportedAt: new Date().toISOString(),
           exportedBy: `${currentUserDisplayName} (${currentUserEmail})`,
           role: currentUserRole,
           collections: {
-            lost_items: allRecords,
+            lost_items: allCombined,
             categories: allCategories
           }
         };
@@ -454,7 +564,7 @@
         Swal.fire({
           icon: 'success',
           title: 'Backup Downloaded!',
-          text: `Saved ${allRecords.length} item records safely to your computer.`,
+          text: `Saved ${allCombined.length} total item records safely to your computer.`,
           timer: 2000,
           showConfirmButton: false
         });
@@ -497,49 +607,61 @@
     // --- TAB SWITCHING (ACTIVE VS HISTORY) ---
     document.getElementById('tabActive').addEventListener('click', () => {
       currentViewTab = 'active';
+      mainCurrentPage = 1;
       document.getElementById('tabActive').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-sm transition";
       document.getElementById('tabHistory').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition";
+      document.getElementById('historyLoadNotice').classList.add('hidden');
       document.getElementById('adminStatusFilter').value = 'all';
       renderTable();
     });
 
-    document.getElementById('tabHistory').addEventListener('click', () => {
+    document.getElementById('tabHistory').addEventListener('click', async () => {
       currentViewTab = 'history';
+      mainCurrentPage = 1;
       document.getElementById('tabHistory').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-sm transition";
       document.getElementById('tabActive').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition";
+      document.getElementById('historyLoadNotice').classList.remove('hidden');
       document.getElementById('adminStatusFilter').value = 'all';
+      await loadHistoryItems(false);
       renderTable();
+    });
+
+    document.getElementById('btnLoadAllHistory').addEventListener('click', () => loadHistoryItems(true));
+
+    // --- PAGINATION CONTROLS FOR MAIN TABLE ---
+    document.getElementById('mainPageSize').addEventListener('change', (e) => {
+      mainItemsPerPage = Number(e.target.value);
+      mainCurrentPage = 1;
+      renderTable();
+    });
+    document.getElementById('btnMainPrev').addEventListener('click', () => {
+      if (mainCurrentPage > 1) { mainCurrentPage--; renderTable(); }
+    });
+    document.getElementById('btnMainNext').addEventListener('click', () => {
+      mainCurrentPage++; renderTable();
     });
 
     // --- MONTHLY REPORT, PRINT & BATCH DONATION ---
     function populateMonthOptions() {
       const select = document.getElementById('monthlyFilterSelect');
-      const currentVal = select.value;
-      const monthSet = new Set();
+      const now = new Date();
+      let optionsHtml = `<option value="all">📅 All Loaded Records</option>`;
 
-      allRecords.forEach(r => {
-        if (r.foundDate && r.foundDate.length >= 7) {
-          monthSet.add(r.foundDate.slice(0, 7)); // YYYY-MM
-        }
-      });
-
-      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-      select.innerHTML = `<option value="all">📅 All Months</option>` + sortedMonths.map(ym => {
-        const [y, m] = ym.split('-');
-        const dateObj = new Date(Number(y), Number(m) - 1, 1);
-        const label = dateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        return `<option value="${ym}">📆 ${label} (${ym})</option>`;
-      }).join('');
-
-      if (sortedMonths.includes(currentVal)) {
-        select.value = currentVal;
+      // Generate last 18 months dynamically so user can pick any month even before loading all history
+      for (let i = 0; i < 18; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        optionsHtml += `<option value="${ym}" ${i === 0 ? 'selected' : ''}>📆 ${label} (${ym})</option>`;
       }
+      select.innerHTML = optionsHtml;
     }
 
     function renderMonthlyReport() {
       const selectedMonth = document.getElementById('monthlyFilterSelect').value;
+      const sourceRecords = getCombinedLoadedRecords();
 
-      currentMonthlyRecords = allRecords.filter(r => {
+      currentMonthlyRecords = sourceRecords.filter(r => {
         if (selectedMonth === 'all') return true;
         return r.foundDate && r.foundDate.startsWith(selectedMonth);
       });
@@ -561,13 +683,26 @@
       document.getElementById('mStatDonated').innerText = donated;
       document.getElementById('batchDonateCount').innerText = awaiting;
 
+      // Monthly Pagination
+      const totalPages = Math.max(1, Math.ceil(total / monthlyItemsPerPage));
+      if (monthlyCurrentPage > totalPages) monthlyCurrentPage = totalPages;
+      const startIdx = (monthlyCurrentPage - 1) * monthlyItemsPerPage;
+      const pageRecords = currentMonthlyRecords.slice(startIdx, startIdx + monthlyItemsPerPage);
+
+      document.getElementById('monthlyPageInfo').innerText = total === 0
+        ? 'Showing 0 - 0 of 0 items'
+        : `Showing ${startIdx + 1} - ${Math.min(startIdx + monthlyItemsPerPage, total)} of ${total} items`;
+      document.getElementById('monthlyPageNumber').innerText = `Page ${monthlyCurrentPage} of ${totalPages}`;
+      document.getElementById('btnMonthlyPrev').disabled = (monthlyCurrentPage <= 1);
+      document.getElementById('btnMonthlyNext').disabled = (monthlyCurrentPage >= totalPages);
+
       const tbody = document.getElementById('monthlyReportBody');
-      if (currentMonthlyRecords.length === 0) {
+      if (pageRecords.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">No items recorded for this period.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = currentMonthlyRecords.map(r => {
+      tbody.innerHTML = pageRecords.map(r => {
         let statusPill = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 whitespace-nowrap">Awaiting Owner</span>`;
         let noteText = `Drop-off: ${r.dropPoint || '-'}`;
 
@@ -595,7 +730,17 @@
       }).join('');
     }
 
-    document.getElementById('monthlyFilterSelect').addEventListener('change', renderMonthlyReport);
+    document.getElementById('monthlyFilterSelect').addEventListener('change', async () => {
+      monthlyCurrentPage = 1;
+      await loadHistoryItems(false); // Ensure archived items for past months are included
+      renderMonthlyReport();
+    });
+    document.getElementById('btnMonthlyPrev').addEventListener('click', () => {
+      if (monthlyCurrentPage > 1) { monthlyCurrentPage--; renderMonthlyReport(); }
+    });
+    document.getElementById('btnMonthlyNext').addEventListener('click', () => {
+      monthlyCurrentPage++; renderMonthlyReport();
+    });
 
     // Batch Donate All Unclaimed Items in Selected Month
     document.getElementById('btnBatchDonateMonth').addEventListener('click', async () => {
@@ -674,6 +819,13 @@
           }
 
           if (count % 450 !== 0) await batch.commit();
+
+          // Refresh history cache if already opened
+          if (isHistoryLoaded) {
+            isHistoryLoaded = false;
+            isFullHistoryLoaded = false;
+            await loadHistoryItems(false);
+          }
 
           Swal.fire({
             icon: 'success',
@@ -939,8 +1091,9 @@
     function renderTopFinders() {
       const period = document.getElementById('reportPeriod').value;
       const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+      const sourceRecords = getCombinedLoadedRecords();
 
-      const filtered = allRecords.filter(r => {
+      const filtered = sourceRecords.filter(r => {
         if (r.status === 'Pending Verification') return false;
         if (period === 'month') {
           return r.foundDate && r.foundDate.startsWith(currentMonthPrefix);
@@ -995,7 +1148,12 @@
       }).join('');
     }
 
-    document.getElementById('reportPeriod').addEventListener('change', renderTopFinders);
+    document.getElementById('reportPeriod').addEventListener('change', async () => {
+      if (document.getElementById('reportPeriod').value === 'all') {
+        await loadHistoryItems(false);
+      }
+      renderTopFinders();
+    });
 
     function downloadCSV(filename, rows) {
       const csvContent = "\uFEFF" + rows.map(e => e.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -1014,13 +1172,18 @@
       downloadCSV(`IPS_Verified_Top_Finders_${new Date().toISOString().slice(0,10)}.csv`, rows);
     });
 
-    document.getElementById('btnExportAllItems').addEventListener('click', () => {
+    document.getElementById('btnExportAllItems').addEventListener('click', async () => {
+      Swal.fire({ title: 'Preparing CSV...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      await loadHistoryItems(true);
+      const allCombined = getCombinedLoadedRecords();
+      Swal.close();
+
       const rows = [[
         "Ref ID", "Date Found", "Item", "Category", "Color", "Brand", "Found At", "Dropped At", 
         "Finder", "Finder Student ID", "Grade/Class", "House", "Status", "Received By Staff (Name & Email)",
         "Claimant / Recipient Name", "Claimant ID/Class", "Claimant Phone", "Returned / Donated Date & Time", "Processed By Staff (Name & Email)", "Receiver Photo Attached"
       ]];
-      allRecords.forEach(r => {
+      allCombined.forEach(r => {
         rows.push([
           r.itemId, r.foundDate, r.item, r.category, r.color, r.brand, r.location, r.dropPoint,
           r.finder, r.studentId || '-', r.gradeClass, r.house, r.status, r.verifiedBy || '-',
@@ -1107,26 +1270,9 @@
       if (res.isConfirmed) await deleteDoc(doc(db, "categories", id));
     };
 
-    // --- MANAGE REPORTED ITEMS ---
-    function listenToDatabase() {
-      const q = query(collection(db, "lost_items"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snapshot) => {
-        allRecords = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
-        
-        const activeCount = allRecords.filter(r => r.status !== 'Returned' && r.status !== 'Donated').length;
-        const historyCount = allRecords.filter(r => r.status === 'Returned' || r.status === 'Donated').length;
-        document.getElementById('countActive').innerText = activeCount;
-        document.getElementById('countHistory').innerText = historyCount;
-
-        populateMonthOptions();
-        renderMonthlyReport();
-        renderTopFinders();
-        renderTable();
-      });
-    }
-
+    // --- MANAGE REPORTED ITEMS (WITH PAGINATION) ---
     window.viewPhotoByDoc = (docId, type) => {
-      const rec = allRecords.find(r => r.docId === docId);
+      const rec = getCombinedLoadedRecords().find(r => r.docId === docId);
       if (!rec) return;
       if (type === 'item' && rec.imageBase64) {
         Swal.fire({ title: `Item: ${rec.item}`, imageUrl: rec.imageBase64, imageAlt: rec.item, confirmButtonColor: '#1e3a8a' });
@@ -1146,23 +1292,35 @@
       const st = document.getElementById('adminStatusFilter').value;
       const canDonateOrDelete = (currentUserRole === 'admin' || currentUserRole === 'super_admin');
 
-      const filtered = allRecords.filter(r => {
-        const isArchived = (r.status === 'Returned' || r.status === 'Donated');
-        if (currentViewTab === 'active' && isArchived) return false;
-        if (currentViewTab === 'history' && !isArchived) return false;
+      const tabSource = (currentViewTab === 'active') ? activeRecords : historyRecords;
 
+      const filtered = tabSource.filter(r => {
         const matchKw = !kw || [r.itemId, r.item, r.category, r.dropPoint, r.finder, r.studentId, r.house, r.claimantName, r.donatedTo, r.claimantPhone, r.verifiedBy, r.returnedBy, r.donatedBy].join(' ').toLowerCase().includes(kw);
         const matchSt = st === 'all' || r.status === st;
         return matchKw && matchSt;
       });
 
+      // Pagination Calculation
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / mainItemsPerPage));
+      if (mainCurrentPage > totalPages) mainCurrentPage = totalPages;
+      const startIdx = (mainCurrentPage - 1) * mainItemsPerPage;
+      const pageRecords = filtered.slice(startIdx, startIdx + mainItemsPerPage);
+
+      document.getElementById('mainPageInfo').innerText = totalItems === 0
+        ? 'Showing 0 - 0 of 0 items'
+        : `Showing ${startIdx + 1} - ${Math.min(startIdx + mainItemsPerPage, totalItems)} of ${totalItems} items`;
+      document.getElementById('mainPageNumber').innerText = `Page ${mainCurrentPage} of ${totalPages}`;
+      document.getElementById('btnMainPrev').disabled = (mainCurrentPage <= 1);
+      document.getElementById('btnMainNext').disabled = (mainCurrentPage >= totalPages);
+
       const tbody = document.getElementById('adminTableBody');
-      if (filtered.length === 0) {
+      if (pageRecords.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No records found in ${currentViewTab} tab.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(r => {
+      tbody.innerHTML = pageRecords.map(r => {
         const isPending = r.status === 'Pending Verification';
         const isRet = r.status === 'Returned';
         const isDonated = r.status === 'Donated';
@@ -1379,7 +1537,7 @@
       });
 
       if (formValues) {
-        await updateDoc(doc(db, "lost_items", docId), {
+        const updatedFields = {
           status: 'Returned',
           claimantName: formValues.name,
           claimantInfo: formValues.info,
@@ -1387,7 +1545,12 @@
           returnedDateTime: formValues.dt,
           returnedBy: `${formValues.staff} (${currentUserEmail})`,
           claimantPhotoBase64: formValues.photo
-        });
+        };
+        await updateDoc(doc(db, "lost_items", docId), updatedFields);
+        const rec = activeRecords.find(r => r.docId === docId);
+        if (rec && isHistoryLoaded) {
+          historyRecords.unshift({ ...rec, ...updatedFields });
+        }
         Swal.fire({ icon: 'success', title: 'Return Recorded!', timer: 1400, showConfirmButton: false });
       }
     };
@@ -1437,12 +1600,17 @@
       });
 
       if (formValues) {
-        await updateDoc(doc(db, "lost_items", docId), {
+        const updatedFields = {
           status: 'Donated',
           donatedTo: formValues.to,
           donatedDateTime: formValues.dt,
           donatedBy: `${formValues.staff} (${currentUserEmail})`
-        });
+        };
+        await updateDoc(doc(db, "lost_items", docId), updatedFields);
+        const rec = activeRecords.find(r => r.docId === docId);
+        if (rec && isHistoryLoaded) {
+          historyRecords.unshift({ ...rec, ...updatedFields });
+        }
         Swal.fire({ icon: 'success', title: 'Item Moved to Donated History!', timer: 1400, showConfirmButton: false });
       }
     };
@@ -1462,17 +1630,35 @@
           donatedDateTime: '',
           donatedBy: ''
         });
+        historyRecords = historyRecords.filter(r => r.docId !== docId);
+        renderTable();
       }
     };
 
     window.removeItem = async (docId) => {
       if (currentUserRole !== 'admin' && currentUserRole !== 'super_admin') return;
       const res = await Swal.fire({ title: 'Permanently delete this record?', text: 'Use Delete only for duplicate or fake entries. For charity, use Donate.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626' });
-      if (res.isConfirmed) await deleteDoc(doc(db, "lost_items", docId));
+      if (res.isConfirmed) {
+        await deleteDoc(doc(db, "lost_items", docId));
+        historyRecords = historyRecords.filter(r => r.docId !== docId);
+        renderTable();
+      }
     };
 
-    document.getElementById('adminSearch').addEventListener('input', renderTable);
-    document.getElementById('adminStatusFilter').addEventListener('change', renderTable);
+    // Debounced Search Input (250ms) so typing never lags
+    let searchTimer = null;
+    document.getElementById('adminSearch').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        mainCurrentPage = 1;
+        renderTable();
+      }, 250);
+    });
+
+    document.getElementById('adminStatusFilter').addEventListener('change', () => {
+      mainCurrentPage = 1;
+      renderTable();
+    });
   </script>
 </body>
 </html>
