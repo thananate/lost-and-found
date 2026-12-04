@@ -23,7 +23,10 @@
           <h1 class="text-xl font-extrabold tracking-tight">ADMINISTRATOR DASHBOARD</h1>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btnBackupData" class="hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+          💾 Backup Data (JSON)
+        </button>
         <button id="btnLogout" class="hidden px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
           Logout
         </button>
@@ -120,7 +123,72 @@
         </table>
       </div>
 
-      <!-- SECTION 2: TOP FINDERS REPORT & EXPORT -->
+      <!-- SECTION 2: MONTHLY REPORT, PRINT & BATCH DONATION -->
+      <div class="card rounded-2xl p-6">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">📊 Monthly Summary Report & Batch Donation</h2>
+            <p class="text-xs text-slate-500">Review monthly item statistics, print paper audit sheets, or donate all unclaimed items for the selected month.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="monthlyFilterSelect" class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold bg-white text-blue-950">
+              <option value="all">📅 All Months</option>
+            </select>
+            <button type="button" id="btnPrintMonthlyReport" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">
+              🖨️ Print Summary & List
+            </button>
+            <button type="button" id="btnBatchDonateMonth" class="hidden px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              🎁 Donate All Unclaimed (<span id="batchDonateCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Monthly Summary Metric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Total Reported</div>
+            <div id="mStatTotal" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 text-center">
+            <div class="text-[11px] font-bold uppercase text-purple-700">Pending Drop-off</div>
+            <div id="mStatPending" class="text-2xl font-extrabold text-purple-900 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-center">
+            <div class="text-[11px] font-bold uppercase text-amber-700">Awaiting Owner</div>
+            <div id="mStatAwaiting" class="text-2xl font-extrabold text-amber-800 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center">
+            <div class="text-[11px] font-bold uppercase text-emerald-700">Returned</div>
+            <div id="mStatReturned" class="text-2xl font-extrabold text-emerald-800 mt-0.5">0</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-center">
+            <div class="text-[11px] font-bold uppercase text-indigo-700">Donated</div>
+            <div id="mStatDonated" class="text-2xl font-extrabold text-indigo-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Monthly Item Breakdown Table -->
+        <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+              <tr>
+                <th class="py-2.5 px-3">Ref ID</th>
+                <th class="py-2.5 px-3">Date Found</th>
+                <th class="py-2.5 px-3">Item & Color</th>
+                <th class="py-2.5 px-3">Category / Location</th>
+                <th class="py-2.5 px-3">Finder</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Recipient / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyReportBody" class="divide-y divide-slate-100 text-xs">
+              <tr><td colspan="7" class="py-6 text-center text-slate-400">Loading monthly report...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 3: TOP FINDERS REPORT & EXPORT -->
       <div class="card rounded-2xl p-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-4 border-b border-slate-100">
           <div>
@@ -160,7 +228,7 @@
         </div>
       </div>
 
-      <!-- SECTION 3: AUTHORIZED STAFF WHITELIST (SUPER_ADMIN ONLY) -->
+      <!-- SECTION 4: AUTHORIZED STAFF WHITELIST (SUPER_ADMIN ONLY) -->
       <div id="staffManagementSection" class="hidden card rounded-2xl p-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-slate-100">
           <div>
@@ -218,7 +286,7 @@
         </div>
       </div>
 
-      <!-- SECTION 4: DROP-OFF POINT & CATEGORY SETTINGS -->
+      <!-- SECTION 5: DROP-OFF POINT & CATEGORY SETTINGS -->
       <div class="card rounded-2xl p-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-4 border-b border-slate-100">
           <div>
@@ -259,11 +327,12 @@
   <script type="module">
     import { db, auth } from "./js/firebase-init.js";
     import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { collection, query, orderBy, onSnapshot, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     let allRecords = [];
     let allCategories = [];
     let currentLeaderboard = [];
+    let currentMonthlyRecords = [];
     let currentUserEmail = "";
     let currentUserDisplayName = "";
     let currentUserRole = "teacher"; // 'super_admin' | 'admin' | 'teacher'
@@ -308,6 +377,15 @@
         document.getElementById('btnLogout').classList.remove('hidden');
         document.getElementById('adminUserLabel').innerText = `Logged in as: ${currentUserEmail} ${currentUserDisplayName ? '(' + currentUserDisplayName + ')' : ''}`;
         
+        const canAdminActions = (currentUserRole === 'admin' || currentUserRole === 'super_admin');
+        if (canAdminActions) {
+          document.getElementById('btnBackupData').classList.remove('hidden');
+          document.getElementById('btnBatchDonateMonth').classList.remove('hidden');
+        } else {
+          document.getElementById('btnBackupData').classList.add('hidden');
+          document.getElementById('btnBatchDonateMonth').classList.add('hidden');
+        }
+
         const roleBadge = document.getElementById('adminRoleBadge');
         roleBadge.innerText = currentUserRole;
         if (currentUserRole === 'super_admin') {
@@ -331,7 +409,55 @@
         document.getElementById('loginSection').classList.remove('hidden');
         document.getElementById('adminPanel').classList.add('hidden');
         document.getElementById('btnLogout').classList.add('hidden');
+        document.getElementById('btnBackupData').classList.add('hidden');
         document.getElementById('staffManagementSection').classList.add('hidden');
+      }
+    });
+
+    // --- BACKUP ALL DATA (ADMIN & SUPER_ADMIN) ---
+    document.getElementById('btnBackupData').addEventListener('click', async () => {
+      if (currentUserRole !== 'admin' && currentUserRole !== 'super_admin') return;
+
+      Swal.fire({
+        title: 'Creating Backup...',
+        text: 'Exporting all database collections to JSON...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const backupPayload = {
+          exportedAt: new Date().toISOString(),
+          exportedBy: `${currentUserDisplayName} (${currentUserEmail})`,
+          role: currentUserRole,
+          collections: {
+            lost_items: allRecords,
+            categories: allCategories
+          }
+        };
+
+        if (currentUserRole === 'super_admin') {
+          const staffSnap = await getDocs(collection(db, "staff_whitelist"));
+          backupPayload.collections.staff_whitelist = staffSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+
+        const jsonStr = JSON.stringify(backupPayload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+        const link = document.createElement("a");
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        link.href = URL.createObjectURL(blob);
+        link.download = `IPS_LostFound_Full_Backup_${timestamp}.json`;
+        link.click();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Backup Downloaded!',
+          text: `Saved ${allRecords.length} item records safely to your computer.`,
+          timer: 2000,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        Swal.fire('Backup Failed', err.message, 'error');
       }
     });
 
@@ -381,6 +507,295 @@
       document.getElementById('tabActive').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition";
       document.getElementById('adminStatusFilter').value = 'all';
       renderTable();
+    });
+
+    // --- MONTHLY REPORT, PRINT & BATCH DONATION ---
+    function populateMonthOptions() {
+      const select = document.getElementById('monthlyFilterSelect');
+      const currentVal = select.value;
+      const monthSet = new Set();
+
+      allRecords.forEach(r => {
+        if (r.foundDate && r.foundDate.length >= 7) {
+          monthSet.add(r.foundDate.slice(0, 7)); // YYYY-MM
+        }
+      });
+
+      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      select.innerHTML = `<option value="all">📅 All Months</option>` + sortedMonths.map(ym => {
+        const [y, m] = ym.split('-');
+        const dateObj = new Date(Number(y), Number(m) - 1, 1);
+        const label = dateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        return `<option value="${ym}">📆 ${label} (${ym})</option>`;
+      }).join('');
+
+      if (sortedMonths.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderMonthlyReport() {
+      const selectedMonth = document.getElementById('monthlyFilterSelect').value;
+
+      currentMonthlyRecords = allRecords.filter(r => {
+        if (selectedMonth === 'all') return true;
+        return r.foundDate && r.foundDate.startsWith(selectedMonth);
+      });
+
+      let total = currentMonthlyRecords.length;
+      let pending = 0, awaiting = 0, returned = 0, donated = 0;
+
+      currentMonthlyRecords.forEach(r => {
+        if (r.status === 'Pending Verification') pending++;
+        else if (r.status === 'Returned') returned++;
+        else if (r.status === 'Donated') donated++;
+        else awaiting++;
+      });
+
+      document.getElementById('mStatTotal').innerText = total;
+      document.getElementById('mStatPending').innerText = pending;
+      document.getElementById('mStatAwaiting').innerText = awaiting;
+      document.getElementById('mStatReturned').innerText = returned;
+      document.getElementById('mStatDonated').innerText = donated;
+      document.getElementById('batchDonateCount').innerText = awaiting;
+
+      const tbody = document.getElementById('monthlyReportBody');
+      if (currentMonthlyRecords.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">No items recorded for this period.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = currentMonthlyRecords.map(r => {
+        let statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Awaiting Owner</span>`;
+        let noteText = `Drop-off: ${r.dropPoint || '-'}`;
+
+        if (r.status === 'Pending Verification') {
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Pending Drop-off</span>`;
+        } else if (r.status === 'Returned') {
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Returned</span>`;
+          noteText = `Claimed by: ${r.claimantName || '-'} (${r.returnedDateTime || '-'})`;
+        } else if (r.status === 'Donated') {
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Donated</span>`;
+          noteText = `Donated to: ${r.donatedTo || '-'} (${r.donatedDateTime || '-'})`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-mono font-bold text-blue-900">${r.itemId || '-'}</td>
+            <td class="py-2 px-3 text-slate-600">${r.foundDate || '-'}</td>
+            <td class="py-2 px-3 font-semibold text-slate-800">${r.item} <span class="text-slate-400 font-normal">(${r.color || '-'})</span></td>
+            <td class="py-2 px-3 text-slate-600">${r.category || '-'} / ${r.dropPoint || '-'}</td>
+            <td class="py-2 px-3 text-slate-600">${r.finder || '-'}</td>
+            <td class="py-2 px-3">${statusPill}</td>
+            <td class="py-2 px-3 text-slate-500">${noteText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('monthlyFilterSelect').addEventListener('change', renderMonthlyReport);
+
+    // Batch Donate All Unclaimed Items in Selected Month
+    document.getElementById('btnBatchDonateMonth').addEventListener('click', async () => {
+      if (currentUserRole !== 'admin' && currentUserRole !== 'super_admin') return;
+
+      const selectedMonth = document.getElementById('monthlyFilterSelect').value;
+      const monthLabel = document.getElementById('monthlyFilterSelect').selectedOptions[0].text;
+      const unclaimedItems = currentMonthlyRecords.filter(r => r.status === 'Awaiting Owner');
+
+      if (unclaimedItems.length === 0) {
+        Swal.fire('No Unclaimed Items', 'There are 0 "Awaiting Owner" items to donate in this period.', 'info');
+        return;
+      }
+
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      const defaultDateTime = now.toISOString().slice(0, 16);
+
+      const { value: formValues } = await Swal.fire({
+        title: `🎁 Batch Donate (${unclaimedItems.length} Items)`,
+        html: `
+          <div class="text-left space-y-3 text-xs mt-2">
+            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+              <strong>Period:</strong> ${monthLabel}<br>
+              <strong>Items to Donate:</strong> <span class="text-red-600 font-bold">${unclaimedItems.length} unclaimed item(s)</span><br>
+              <span class="text-[11px] text-slate-600">Tip: You can click "💾 Backup Data" at the top right before proceeding.</span>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">1. Donated To / Foundation / Purpose *</label>
+              <input id="swal-batch-donate-to" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="e.g., Monthly Charity Drive / Local Orphanage">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">2. Date & Time Donated *</label>
+              <input id="swal-batch-donate-dt" type="datetime-local" value="${defaultDateTime}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block font-bold text-indigo-900 mb-1">3. Authorized By Staff *</label>
+              <input id="swal-batch-donate-staff" value="${currentUserDisplayName}" class="w-full rounded-lg border border-indigo-300 bg-indigo-50/40 px-3 py-2 text-sm">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: `Confirm Donate ${unclaimedItems.length} Items`,
+        confirmButtonColor: '#4f46e5',
+        preConfirm: () => {
+          const to = document.getElementById('swal-batch-donate-to').value.trim();
+          const dt = document.getElementById('swal-batch-donate-dt').value;
+          const staff = document.getElementById('swal-batch-donate-staff').value.trim();
+          if (!to || !dt || !staff) {
+            Swal.showValidationMessage('Please fill in Recipient/Foundation, Date/Time, and Staff Name.');
+            return false;
+          }
+          return { to, dt: dt.replace('T', ' '), staff };
+        }
+      });
+
+      if (formValues) {
+        Swal.fire({ title: 'Updating Records...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        try {
+          let batch = writeBatch(db);
+          let count = 0;
+
+          for (const item of unclaimedItems) {
+            const ref = doc(db, "lost_items", item.docId);
+            batch.update(ref, {
+              status: 'Donated',
+              donatedTo: formValues.to,
+              donatedDateTime: formValues.dt,
+              donatedBy: `${formValues.staff} (${currentUserEmail})`
+            });
+            count++;
+            if (count % 450 === 0) {
+              await batch.commit();
+              batch = writeBatch(db);
+            }
+          }
+
+          if (count % 450 !== 0) await batch.commit();
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Batch Donation Complete!',
+            text: `${count} items have been moved to Donated history.`,
+            confirmButtonColor: '#4f46e5'
+          });
+        } catch (err) {
+          Swal.fire('Error', err.message, 'error');
+        }
+      }
+    });
+
+    // Print Paper Summary & Item Checklist
+    document.getElementById('btnPrintMonthlyReport').addEventListener('click', () => {
+      const monthLabel = document.getElementById('monthlyFilterSelect').selectedOptions[0].text.replace(/^[^\w]+/, '');
+      const total = currentMonthlyRecords.length;
+      const pending = currentMonthlyRecords.filter(r => r.status === 'Pending Verification').length;
+      const awaiting = currentMonthlyRecords.filter(r => r.status === 'Awaiting Owner').length;
+      const returned = currentMonthlyRecords.filter(r => r.status === 'Returned').length;
+      const donated = currentMonthlyRecords.filter(r => r.status === 'Donated').length;
+      const printedDate = new Date().toLocaleString('en-GB');
+
+      const rowsHtml = currentMonthlyRecords.map((r, idx) => {
+        let remarks = r.dropPoint || '-';
+        if (r.status === 'Returned') remarks = `Returned to: ${r.claimantName || '-'} (${r.returnedDateTime || '-'})`;
+        else if (r.status === 'Donated') remarks = `Donated to: ${r.donatedTo || '-'} (${r.donatedDateTime || '-'})`;
+
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td style="font-family:monospace; font-weight:bold;">${r.itemId || '-'}</td>
+            <td>${r.foundDate || '-'}</td>
+            <td><strong>${r.item}</strong> (${r.color || '-'})</td>
+            <td>${r.category || '-'}</td>
+            <td>${r.finder || '-'} (${r.gradeClass || '-'})</td>
+            <td><strong>${r.status}</strong></td>
+            <td>${remarks}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const printWin = window.open('', '_blank', 'width=1050,height=800');
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Lost & Found Report - ${monthLabel}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #111; padding: 24px; font-size: 12px; }
+            .header { border-bottom: 2px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .header h1 { margin: 0; font-size: 18px; color: #1e3a8a; }
+            .header p { margin: 2px 0 0; color: #555; font-size: 11px; }
+            .summary-grid { display: flex; gap: 10px; margin-bottom: 18px; }
+            .box { flex: 1; border: 1px solid #ccc; border-radius: 6px; padding: 10px; text-align: center; }
+            .box .num { font-size: 20px; font-weight: bold; margin-top: 4px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+            th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; font-size: 11px; }
+            th { background-color: #f1f5f9; font-weight: bold; text-transform: uppercase; }
+            .signatures { margin-top: 40px; display: flex; justify-content: space-between; gap: 40px; page-break-inside: avoid; }
+            .sig-box { flex: 1; text-align: center; }
+            .sig-line { border-top: 1px solid #333; margin-top: 45px; padding-top: 6px; font-weight: bold; }
+            @media print {
+              @page { size: A4 landscape; margin: 12mm; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <h1>INTERNATIONAL PIONEERS SCHOOL BANGKOK</h1>
+              <p>Lost & Found Property Summary Report — <strong>${monthLabel}</strong></p>
+            </div>
+            <div style="text-align:right; font-size:11px; color:#555;">
+              <div>Printed on: ${printedDate}</div>
+              <div>Prepared by: ${currentUserDisplayName} (${currentUserEmail})</div>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="box"><div>Total Reported</div><div class="num">${total}</div></div>
+            <div class="box"><div>Pending Drop-off</div><div class="num">${pending}</div></div>
+            <div class="box"><div>Awaiting Owner (Unclaimed)</div><div class="num">${awaiting}</div></div>
+            <div class="box"><div>Returned to Owner</div><div class="num">${returned}</div></div>
+            <div class="box"><div>Donated</div><div class="num">${donated}</div></div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:30px; text-align:center;">#</th>
+                <th style="width:90px;">Ref ID</th>
+                <th style="width:80px;">Date</th>
+                <th>Item & Color</th>
+                <th>Category</th>
+                <th>Finder</th>
+                <th style="width:105px;">Status</th>
+                <th>Drop-off / Claim / Donation Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || '<tr><td colspan="8" style="text-align:center;">No records found</td></tr>'}
+            </tbody>
+          </table>
+
+          <div class="signatures">
+            <div class="sig-box">
+              <div class="sig-line">Staff Checking & Verifying</div>
+              <div style="font-size:11px; color:#555;">Name: ${currentUserDisplayName || '........................................'}<br>Date: ........ / ........ / ............</div>
+            </div>
+            <div class="sig-box">
+              <div class="sig-line">Authorized Supervisor / Admin Approval</div>
+              <div style="font-size:11px; color:#555;">Name: ....................................................<br>Date: ........ / ........ / ............</div>
+            </div>
+          </div>
+
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     });
 
     // --- STAFF WHITELIST & CSV IMPORT (SUPER_ADMIN) ---
@@ -702,6 +1117,8 @@
         document.getElementById('countActive').innerText = activeCount;
         document.getElementById('countHistory').innerText = historyCount;
 
+        populateMonthOptions();
+        renderMonthlyReport();
         renderTopFinders();
         renderTable();
       });
@@ -857,11 +1274,15 @@
       });
 
       if (staffName) {
-        await updateDoc(doc(db, "lost_items", docId), {
-          status: 'Awaiting Owner',
-          verifiedBy: `${staffName} (${currentUserEmail})`
-        });
-        Swal.fire({ icon: 'success', title: 'Item Verified & Points Awarded!', timer: 1300, showConfirmButton: false });
+        try {
+          await updateDoc(doc(db, "lost_items", docId), {
+            status: 'Awaiting Owner',
+            verifiedBy: `${staffName} (${currentUserEmail})`
+          });
+          Swal.fire({ icon: 'success', title: 'Item Verified & Points Awarded!', timer: 1300, showConfirmButton: false });
+        } catch (err) {
+          Swal.fire('Permission Error', err.message, 'error');
+        }
       }
     };
 
